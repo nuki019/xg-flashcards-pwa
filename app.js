@@ -4,7 +4,8 @@
   const DECK = window.XIGAI_DECK || { cards: [], realPapers: [] };
   const RAW_CARDS = DECK.cards || [];
   const REAL_PAPERS = DECK.realPapers || [];
-  const CONFUSABLES = window.XIGAI_CONFUSABLES || [];
+  const FC_GROUPS = window.XIGAI_FLASHCARD_GROUPS || [];
+  const RAW_FLASHCARDS = window.XIGAI_FLASHCARDS || [];
 
   const STORAGE_KEY = 'xigai_pwa_v3_state';
   const PREFS_KEY = 'xigai_pwa_v3_prefs';
@@ -104,9 +105,11 @@
 
   let state = loadJson(STORAGE_KEY, {
     progress: {},
+    flashMastered: {},
     today: { date: todayStr(), count: 0 },
     mockCount: 0,
   });
+  if (!state.flashMastered) state.flashMastered = {};
 
   let prefs = loadJson(PREFS_KEY, {
     strategy: 'balanced',
@@ -156,9 +159,13 @@
   let judgeSubmitted = false;
   let reasonSubmitted = false;
 
-  // 易混防串台状态
-  let confIdx = 0;
-  let confClozeOn = false;
+  // 3D 翻卡闪卡状态
+  let fcGroup = 'all';
+  let fcUnmasteredOnly = false;
+  let fcQueue = [];
+  let fcIdx = 0;
+  let fcFlipped = false;
+  let fcTouchStartX = 0;
 
   // 模考状态
   let mockSession = null;
@@ -210,8 +217,12 @@
     return prefs.includeCh15to17 ? RAW_CARDS : RAW_CARDS.filter((c) => !c.optional15to17);
   }
 
-  function getActiveConfusables() {
-    return prefs.includeCh15to17 ? CONFUSABLES : CONFUSABLES.filter((c) => !c.optional15to17);
+  function getActiveFlashcards() {
+    return prefs.includeCh15to17 ? RAW_FLASHCARDS : RAW_FLASHCARDS.filter((c) => !c.optional15to17);
+  }
+
+  function getActiveFcGroups() {
+    return prefs.includeCh15to17 ? FC_GROUPS : FC_GROUPS.filter((g) => !g.optional15to17);
   }
 
   function getCardProg(id) {
@@ -275,7 +286,10 @@
       btn.classList.toggle('active', btn.dataset.view === viewName);
     });
     if (viewName === 'home') renderHome();
-    if (viewName === 'confusables') renderConfusables();
+    if (viewName === 'flashcards') {
+      if (!fcQueue.length) rebuildFlashQueue(false);
+      renderFlashcards();
+    }
     if (viewName === 'mock') renderMockLobby();
     if (viewName === 'study' && !currentCard) {
       enterDeck(currentMode || 'smart');
@@ -345,78 +359,142 @@
     $('includeCh15to17Toggle').checked = Boolean(prefs.includeCh15to17);
   }
 
-  // ===== 视图 2：一级页「易混防串台」 =====
-  function renderConfusables() {
-    const list = getActiveConfusables();
-    if (confIdx >= list.length) confIdx = 0;
-    const sec = list[confIdx];
-    if (!sec) return;
+  // ===== 视图 2：一级核心页「🃏 正反面 3D 翻卡闪卡」 =====
+  function getGroupFlashcards(groupId = fcGroup) {
+    const active = getActiveFlashcards();
+    return groupId === 'all' ? active : active.filter((c) => c.group === groupId);
+  }
 
-    const tabsEl = $('confTabs');
+  function rebuildFlashQueue(shuffle = false) {
+    let list = getGroupFlashcards(fcGroup);
+    if (fcUnmasteredOnly) {
+      list = list.filter((c) => !state.flashMastered[c.id]);
+    }
+    fcQueue = [...list];
+    if (shuffle) {
+      for (let i = fcQueue.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [fcQueue[i], fcQueue[j]] = [fcQueue[j], fcQueue[i]];
+      }
+    }
+    fcIdx = 0;
+    fcFlipped = false;
+  }
+
+  function renderFlashcards() {
+    const groups = getActiveFcGroups();
+    if (!groups.some((g) => g.id === fcGroup)) {
+      fcGroup = 'all';
+      rebuildFlashQueue(false);
+    }
+
+    // 分组标签
+    const tabsEl = $('fcGroupTabs');
     tabsEl.innerHTML = '';
-    list.forEach((item, idx) => {
+    for (const g of groups) {
+      const cnt = getGroupFlashcards(g.id).length;
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = `conf-tab${idx === confIdx ? ' active' : ''}`;
-      btn.textContent = item.short;
+      btn.className = `conf-tab${g.id === fcGroup ? ' active' : ''}`;
+      btn.textContent = `${g.short} (${cnt})`;
       btn.addEventListener('click', () => {
-        confIdx = idx;
-        renderConfusables();
+        fcGroup = g.id;
+        rebuildFlashQueue(false);
+        renderFlashcards();
       });
       tabsEl.appendChild(btn);
-    });
+    }
 
-    $('confClozeBtn').classList.toggle('active', confClozeOn);
-    $('confClozeBtn').textContent = confClozeOn ? '🕳️ 挖空自测中' : '🕳️ 挖空自测';
-    $('confRevealAllBtn').hidden = !confClozeOn;
+    const groupAll = getGroupFlashcards(fcGroup);
+    const masteredCnt = groupAll.filter((c) => state.flashMastered[c.id]).length;
+    const pct = groupAll.length ? Math.round((masteredCnt / groupAll.length) * 100) : 0;
 
-    $('confTitle').textContent = sec.title;
-    $('confHint').textContent = sec.hint;
+    $('fcUnmasteredOnly').checked = fcUnmasteredOnly;
+    $('fcMasteredPill').textContent = `已记住 ${masteredCnt} / ${groupAll.length}`;
+    $('fcProgressBar').style.width = `${pct}%`;
 
-    const body = $('confBody');
-    if (sec.type === 'pairs') {
-      body.innerHTML = sec.groups.map((g) => `
-        <div class="pair-group">
-          <h3>${escapeHtml(g.heading)}</h3>
-          <table class="pair-table">
-            <tbody>
-              ${g.rows.map((r) => `
-                <tr>
-                  <td class="pair-clue">
-                    ${escapeHtml(r.clue)}
-                    ${r.note ? `<span class="pair-note">${escapeHtml(r.note)}</span>` : ''}
-                  </td>
-                  <td class="pair-ans-cell">
-                    <span class="pair-ans-pill${confClozeOn ? ' masked' : ''}" tabindex="0">
-                      <span>${escapeHtml(r.answer)}</span>
-                    </span>
-                  </td>
-                </tr>
-              `).join('')}
-            </tbody>
-          </table>
-        </div>
-      `).join('');
-    } else if (sec.type === 'timeline') {
-      body.innerHTML = `<div class="timeline-list">${sec.nodes.map((n) => `
-        <div class="tl-item">
-          <div class="tl-year">${escapeHtml(n.year)}</div>
-          <div>
-            <div class="tl-title">${escapeHtml(n.title)}</div>
-            <div class="tl-desc">${renderInlineCloze(n.desc, confClozeOn)}</div>
-            ${n.trap ? `<div class="tl-trap">${escapeHtml(n.trap)}</div>` : ''}
-          </div>
-        </div>
-      `).join('')}</div>`;
+    const cardEl = $('fcCard');
+    cardEl.classList.toggle('flipped', fcFlipped);
+
+    if (!fcQueue.length) {
+      $('fcCounter').textContent = '0 / 0';
+      $('fcFrontGroup').textContent = '🎉 全部完成';
+      $('fcFrontTag').textContent = '已清空';
+      $('fcFrontId').textContent = '';
+      $('fcFrontText').textContent = '本组闪卡已全部标记为「已记住」！点击右上角「↺ 重置」或关闭「仅未记住」可再过一遍。';
+      $('fcBackTag').textContent = '';
+      $('fcBackId').textContent = '';
+      $('fcBackText').textContent = '可以切到「📝 刷题」或「🎯 模考」实战检验！';
+      $('fcBackNote').hidden = true;
+      return;
+    }
+
+    if (fcIdx >= fcQueue.length) fcIdx = 0;
+    if (fcIdx < 0) fcIdx = fcQueue.length - 1;
+    const fc = fcQueue[fcIdx];
+    const gMeta = FC_GROUPS.find((g) => g.id === fc.group);
+    const isMastered = Boolean(state.flashMastered[fc.id]);
+
+    $('fcCounter').textContent = `第 ${fcIdx + 1} / ${fcQueue.length} 张`;
+    $('fcFrontGroup').textContent = gMeta ? gMeta.short : fc.group;
+    $('fcFrontTag').textContent = isMastered ? `✓ 已记住 · ${fc.tag}` : fc.tag;
+    $('fcFrontId').textContent = `#${fc.id}`;
+    $('fcFrontText').textContent = fc.front;
+
+    $('fcBackTag').textContent = fc.tag;
+    $('fcBackId').textContent = `#${fc.id}`;
+    $('fcBackText').textContent = fc.back;
+    if (fc.note) {
+      $('fcBackNote').hidden = false;
+      $('fcBackNote').textContent = fc.note;
     } else {
-      body.innerHTML = sec.sections.map((s) => `
-        <div class="conf-sec">
-          <h3>${escapeHtml(s.heading)}</h3>
-          <ul class="conf-list">
-            ${s.items.map((it) => `<li>${renderInlineCloze(it, confClozeOn)}</li>`).join('')}
-          </ul>
-        </div>
-      `).join('');
+      $('fcBackNote').hidden = true;
+    }
+  }
+
+  function flipFlashcard() {
+    if (!fcQueue.length) return;
+    fcFlipped = !fcFlipped;
+    $('fcCard').classList.toggle('flipped', fcFlipped);
+  }
+
+  function stepFlashcard(delta) {
+    if (!fcQueue.length) return;
+    fcFlipped = false;
+    fcIdx = (fcIdx + delta + fcQueue.length) % fcQueue.length;
+    renderFlashcards();
+  }
+
+  function markFlashcard(known) {
+    if (!fcQueue.length) return;
+    const fc = fcQueue[fcIdx];
+    ensureToday();
+    state.today.count++;
+    if (known) {
+      state.flashMastered[fc.id] = true;
+      saveState();
+      if (fcUnmasteredOnly) {
+        fcQueue.splice(fcIdx, 1);
+        fcFlipped = false;
+        renderFlashcards();
+      } else {
+        stepFlashcard(1);
+      }
+      showToast('✓ 已标为记住', 900);
+    } else {
+      delete state.flashMastered[fc.id];
+      saveState();
+      // 没记住：把该卡插到 3 张之后再巩固一次
+      if (fcQueue.length > 3) {
+        fcQueue.splice(fcIdx, 1);
+        const insertAt = Math.min(fcQueue.length, fcIdx + 3);
+        fcQueue.splice(insertAt, 0, fc);
+        fcFlipped = false;
+        renderFlashcards();
+      } else {
+        stepFlashcard(1);
+      }
+      showToast('已记下，3 张后再次出现', 1100);
     }
   }
 
@@ -1325,7 +1403,7 @@
     });
     $('smartStartBtn').addEventListener('click', () => enterDeck('smart'));
     $('quickWrongStartBtn').addEventListener('click', () => enterDeck('smart', { wrongOnly: true }));
-    $('goConfusablesBtn').addEventListener('click', () => switchView('confusables'));
+    $('goFlashcardsBtn').addEventListener('click', () => switchView('flashcards'));
     $('goMockPickerBtn').addEventListener('click', () => switchView('mock'));
 
     // 筛选与开关
@@ -1335,8 +1413,9 @@
     $('includeCh15to17Toggle').addEventListener('change', (e) => {
       prefs.includeCh15to17 = e.target.checked;
       savePrefs();
+      rebuildFlashQueue(false);
       renderHome();
-      showToast(prefs.includeCh15to17 ? '已开启第 15–17 章保底扩展（+33 题）' : '已切换为导论 + 第 1–14 章核心范围');
+      showToast(prefs.includeCh15to17 ? '已开启第 15–17 章保底扩展（+33 题 / +6 翻卡）' : '已切换为导论 + 第 1–14 章核心范围');
     });
 
     // 导入/导出/重置
@@ -1348,27 +1427,57 @@
       e.target.value = '';
     });
     $('resetProgressBtn').addEventListener('click', () => {
-      if (!confirm('确定清空全部学习与错题记录吗？建议先导出备份。')) return;
-      state = { progress: {}, today: { date: todayStr(), count: 0 }, mockCount: 0 };
+      if (!confirm('确定清空全部学习、翻卡与错题记录吗？建议先导出备份。')) return;
+      state = { progress: {}, flashMastered: {}, today: { date: todayStr(), count: 0 }, mockCount: 0 };
       saveState();
+      rebuildFlashQueue(false);
       renderHome();
       showToast('已清空记录');
     });
 
-    // 易混防串台页
-    $('confClozeBtn').addEventListener('click', () => {
-      confClozeOn = !confClozeOn;
-      renderConfusables();
+    // 3D 翻卡闪卡页交互
+    $('fcScene').addEventListener('click', flipFlashcard);
+    $('fcScene').addEventListener('touchstart', (e) => {
+      fcTouchStartX = e.touches?.[0]?.clientX || 0;
+    }, { passive: true });
+    $('fcScene').addEventListener('touchend', (e) => {
+      const endX = e.changedTouches?.[0]?.clientX || 0;
+      const dx = endX - fcTouchStartX;
+      if (Math.abs(dx) > 55) stepFlashcard(dx < 0 ? 1 : -1);
+    }, { passive: true });
+    $('fcFlipBtn').addEventListener('click', flipFlashcard);
+    $('fcPrevBtn').addEventListener('click', () => stepFlashcard(-1));
+    $('fcNextBtn').addEventListener('click', () => stepFlashcard(1));
+    $('fcKnowBtn').addEventListener('click', () => markFlashcard(true));
+    $('fcForgotBtn').addEventListener('click', () => markFlashcard(false));
+    $('fcShuffleBtn').addEventListener('click', () => {
+      rebuildFlashQueue(true);
+      renderFlashcards();
+      showToast('已乱序洗牌', 1000);
     });
-    $('confRevealAllBtn').addEventListener('click', () => {
-      $('confBody').querySelectorAll('.cloze-blank').forEach((el) => el.classList.add('revealed'));
-      $('confBody').querySelectorAll('.pair-ans-pill.masked').forEach((el) => el.classList.remove('masked'));
+    $('fcUnmasteredOnly').addEventListener('change', (e) => {
+      fcUnmasteredOnly = e.target.checked;
+      rebuildFlashQueue(false);
+      renderFlashcards();
     });
-    $('confBody').addEventListener('click', (e) => {
-      const b = e.target.closest('.cloze-blank');
-      if (b) { b.classList.toggle('revealed'); return; }
-      const pill = e.target.closest('.pair-ans-pill');
-      if (pill) pill.classList.toggle('masked');
+    $('fcResetGroupBtn').addEventListener('click', () => {
+      for (const c of getGroupFlashcards(fcGroup)) delete state.flashMastered[c.id];
+      saveState();
+      rebuildFlashQueue(false);
+      renderFlashcards();
+      showToast('已重置本组翻卡进度');
+    });
+
+    // 翻卡键盘快捷键（仅在翻卡视图且未聚焦输入框时生效）
+    document.addEventListener('keydown', (e) => {
+      if (activeView !== 'flashcards') return;
+      const tag = (document.activeElement?.tagName || '').toLowerCase();
+      if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+      if (e.code === 'Space') { e.preventDefault(); flipFlashcard(); }
+      else if (e.key === 'ArrowRight') { e.preventDefault(); stepFlashcard(1); }
+      else if (e.key === 'ArrowLeft') { e.preventDefault(); stepFlashcard(-1); }
+      else if (e.key === '1') { e.preventDefault(); markFlashcard(false); }
+      else if (e.key === '2') { e.preventDefault(); markFlashcard(true); }
     });
 
     // 刷题台顶部控制

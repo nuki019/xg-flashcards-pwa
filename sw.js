@@ -1,4 +1,4 @@
-const CACHE_NAME = 'xigai-pwa-v3';
+const CACHE_NAME = 'xigai-pwa-v4';
 const ASSETS = [
   './',
   './index.html',
@@ -7,7 +7,7 @@ const ASSETS = [
   './manifest.webmanifest',
   './assets/icon.svg',
   './data/cards.js',
-  './data/confusables.js'
+  './data/flashcards.js'
 ];
 
 self.addEventListener('install', (event) => {
@@ -24,6 +24,7 @@ self.addEventListener('activate', (event) => {
   );
 });
 
+// Network-First：联网时每次刷新立即拉取最新版本，离线时自动回退本地缓存
 self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET') return;
@@ -31,17 +32,14 @@ self.addEventListener('fetch', (event) => {
   if (url.pathname.startsWith('/api/') || url.pathname === '/healthz') return;
 
   event.respondWith(
-    caches.match(req).then((cached) => {
-      const netFetch = fetch(req)
-        .then((resp) => {
-          if (resp && resp.status === 200 && resp.type === 'basic') {
-            const copy = resp.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
-          }
-          return resp;
-        })
-        .catch(() => cached);
-      return cached || netFetch;
-    })
+    fetch(req)
+      .then((resp) => {
+        if (resp && resp.status === 200 && resp.type === 'basic') {
+          const copy = resp.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
+        }
+        return resp;
+      })
+      .catch(() => caches.match(req))
   );
 });
