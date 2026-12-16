@@ -1,54 +1,51 @@
 {
-  "generatedAt": "2026-12-16T12:19:59.516Z",
+  "version": 3,
+  "generatedAt": "2026-12-16T12:57:54.404Z",
   "core1to14": {
-    "total": 292,
-    "template": 6,
-    "subjective": 36,
-    "material": 8,
+    "total": 300,
+    "single": 118,
+    "multi": 100,
+    "short": 20,
     "analysis": 24,
-    "objective": 218,
-    "singleChoice": 118,
-    "multiChoice": 100
+    "essay": 30,
+    "material": 8
   },
   "optional15to17": {
-    "total": 30,
-    "template": 0,
-    "subjective": 3,
-    "material": 1,
+    "total": 33,
+    "single": 24,
+    "multi": 0,
+    "short": 3,
     "analysis": 2,
-    "objective": 24,
-    "singleChoice": 24,
-    "multiChoice": 0
+    "essay": 3,
+    "material": 1
   },
   "all": {
-    "total": 322,
-    "template": 6,
-    "subjective": 39,
-    "material": 9,
+    "total": 333,
+    "single": 142,
+    "multi": 100,
+    "short": 23,
     "analysis": 26,
-    "objective": 242,
-    "singleChoice": 142,
-    "multiChoice": 100
+    "essay": 33,
+    "material": 9
   },
   "skippedDuplicates": 1,
   "realPapersCount": 3,
   "chaptersCore": [
-    "考情与答题技巧",
     "导论 习思想总论",
     "第一章 新时代中国特色社会主义",
+    "第六章 推动高质量发展",
+    "第十四章 国防和军队建设",
     "第二章 中国式现代化",
     "第三章 坚持党的全面领导",
-    "第四章 坚持以人民为中心",
     "第五章 全面深化改革开放",
-    "第六章 推动高质量发展",
     "第七章 教育科技人才战略",
     "第八章 发展全过程人民民主",
     "第九章 全面依法治国",
     "第十章 建设社会主义文化强国",
+    "第十三章 维护和塑造国家安全",
+    "第四章 坚持以人民为中心",
     "第十一章 保障和改善民生",
     "第十二章 建设社会主义生态文明",
-    "第十三章 维护和塑造国家安全",
-    "第十四章 国防和军队建设",
     "第十六章 中国特色大国外交"
   ]
 }

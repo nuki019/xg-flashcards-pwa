@@ -1,64 +1,112 @@
 #!/usr/bin/env node
-/**
- * 哈工大本部 2026 秋习概冲刺 PWA —— 单一数据源（SSOT）构建脚本
- * 输入：
- *   - scripts/core_subjective_material.mjs
- *   - scripts/core_analysis.mjs
- *   - scripts/core_real_objectives.mjs
- *   - scripts/curated_obj_pool.json
- * 输出：
- *   - data/cards.json
- *   - data/cards.js
- *   - data/parse-report.json
- */
+// 哈工大本部 2026 秋习概冲刺闪卡 PWA（v3 深度定制版）- 单一数据源构建器
+// 严格对齐哈工大本部 68 分真题 6 大实战题型：
+//   single(单选10分) / multi(多选16分) / short(简答一句默写6分) / analysis(辨析三句拆解6分) / essay(论述分条展开15分) / material(材料双问7+8=15分)
+// 用法：D:\SnowLuma\node.exe scripts/build_data.mjs
+
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { TEMPLATE_CARDS, SUBJECTIVE_CARDS, MATERIAL_CARDS } from './core_subjective_material.mjs';
+import { SHORT_ANSWER_CARDS } from './core_short_answers.mjs';
+import { SUBJECTIVE_CARDS } from './core_subjective_material.mjs';
+import { MATERIAL_CARDS } from './core_materials.mjs';
 import { ANALYSIS_CARDS } from './core_analysis.mjs';
 import { REAL_AND_CURATED_OBJECTIVES } from './core_real_objectives.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, '..');
 const dataDir = path.join(rootDir, 'data');
+const poolPath = path.join(__dirname, 'curated_obj_pool.json');
+
 fs.mkdirSync(dataDir, { recursive: true });
+const pool = JSON.parse(fs.readFileSync(poolPath, 'utf8'));
 
-const pool = JSON.parse(fs.readFileSync(path.join(__dirname, 'curated_obj_pool.json'), 'utf8'));
-
-function normQ(q) {
-  return String(q || '')
-    .replace(/[（）()？?。，、：:；;“”"'\s]/g, '')
+function normKey(text) {
+  return String(text || '')
+    .replace(/[\s（）()【】\[\]“”"'‘’，。、；：？！,.?!—\-·:]/g, '')
     .toLowerCase();
 }
 
 const allCards = [];
-const seenQ = new Set();
 const seenId = new Set();
+const seenObjQ = new Set();
 let skippedDup = 0;
 
 function pushCard(card) {
-  const key = `${card.deck}::${normQ(card.question)}`;
-  if (seenQ.has(key)) {
-    skippedDup++;
-    return false;
+  if (seenId.has(card.id)) throw new Error(`Duplicate card id: ${card.id}`);
+  if (card.deck === 'single' || card.deck === 'multi') {
+    const k = `${card.deck}|${normKey(card.question)}`;
+    if (seenObjQ.has(k)) {
+      skippedDup++;
+      return false;
+    }
+    seenObjQ.add(k);
   }
-  if (seenId.has(card.id)) {
-    throw new Error(`Duplicate card id: ${card.id}`);
-  }
-  seenQ.add(key);
   seenId.add(card.id);
   allCards.push(card);
   return true;
 }
 
-// 1. 核心手写卡组（最高优先级）
-for (const c of TEMPLATE_CARDS) pushCard({ ...c, optional15to17: Boolean(c.optional15to17) });
-for (const c of SUBJECTIVE_CARDS) pushCard({ ...c, optional15to17: Boolean(c.optional15to17) });
-for (const c of MATERIAL_CARDS) pushCard({ ...c, optional15to17: Boolean(c.optional15to17) });
-for (const c of ANALYSIS_CARDS) pushCard({ ...c, optional15to17: Boolean(c.optional15to17) });
-for (const c of REAL_AND_CURATED_OBJECTIVES) pushCard({ ...c, optional15to17: Boolean(c.optional15to17) });
+// 1. 简答题专属卡组（3 分原话精准默写：20 核心 + 3 预留）
+for (const c of SHORT_ANSWER_CARDS) {
+  pushCard({ ...c, deck: 'short', optional15to17: Boolean(c.optional15to17) });
+}
 
-// 2. 并入精选 1-14 章高频单选（上限 ~100 题，保持精编高纯度） + 15-17 章预留单选（24 题）
+// 2. 论述题专属卡组（5 分分条展开：剔除已拆入 short 专区的 6 道纯简答题，避免重复）
+const MOVED_TO_SHORT = new Set(['S001', 'S002', 'S004', 'S013', 'S029', 'S030']);
+for (const c of SUBJECTIVE_CARDS) {
+  if (MOVED_TO_SHORT.has(c.id)) continue;
+  pushCard({
+    ...c,
+    id: c.id.replace(/^S/, 'E'),
+    deck: 'essay',
+    examWeight: 5,
+    optional15to17: Boolean(c.optional15to17),
+  });
+}
+
+// 3. 材料分析双问卡组（第1问7分 + 第2问8分 = 15分）
+for (const c of MATERIAL_CARDS) {
+  pushCard({ ...c, deck: 'material', optional15to17: Boolean(c.optional15to17) });
+}
+
+// 4. 辨析题卡组（3分：三步拆解 + 可选速刷判断，自动标注陷阱类型）
+function inferTrapType(card) {
+  if (card.isCorrect) return '反直觉正确';
+  const s = `${card.statement || ''} ${card.question || ''}`;
+  if (/只|仅|唯一|不用|无需|不再|取代|放弃/.test(s)) return '片面极端 / 割裂整体';
+  if (/优先.*还是|自然好了|暂缓/.test(s)) return '极端二选一';
+  if (/一字之差|等同|就是|没有区别/.test(s)) return '概念偷换 / 混淆边界';
+  return '关系割裂 / 以偏概全';
+}
+
+for (const c of ANALYSIS_CARDS) {
+  pushCard({
+    ...c,
+    deck: 'analysis',
+    trapType: c.trapType || inferTrapType(c),
+    steps: [
+      { label: '① 定性表态（1分）', text: c.answer.core },
+      { label: '② 拆解辩证关系（1分）', text: c.answer.points },
+      { label: '③ 统筹正确做法（1分）', text: c.answer.apply },
+    ],
+    optional15to17: Boolean(c.optional15to17),
+  });
+}
+
+// 5. 核心真题单选 & 多选（拆分为独立 single / multi 两个卡组！）
+for (const c of REAL_AND_CURATED_OBJECTIVES) {
+  const isMulti = Boolean(c.isMulti);
+  pushCard({
+    ...c,
+    deck: isMulti ? 'multi' : 'single',
+    examWeight: isMulti ? 2 : 1,
+    isMulti,
+    optional15to17: Boolean(c.optional15to17),
+  });
+}
+
+// 6. 并入精选 1-14 章高频单选（上限 98 题）+ 15-17 预留单选（24 题）
 let sIdx = 1;
 let sCoreAdded = 0;
 for (const item of pool.singles) {
@@ -74,7 +122,7 @@ for (const item of pool.singles) {
   const promotedMulti = normAnswer.length > 1;
   const ok = pushCard({
     id,
-    deck: 'objective',
+    deck: promotedMulti ? 'multi' : 'single',
     chapter: item.chapter,
     optional15to17: Boolean(item.optional15to17),
     examWeight: promotedMulti ? 2 : 1,
@@ -89,17 +137,22 @@ for (const item of pool.singles) {
   if (ok && !item.optional15to17) sCoreAdded++;
 }
 
-// 3. 并入精选 1-14 章高频多选（从每章最多取 6 题，共 ~72 题 + 核心真题/补齐多选 = ~100 道高质量多选）
+// 7. 并入精选 1-14 章高频多选（每章最多 6 题，与真题多选组成 100 题高纯度多选防坑库）
 let mIdx = 1;
 const multiByChCount = {};
 for (const item of pool.multis) {
   const ch = item.chapter;
-  multiByChCount[ch] = (multiByChCount[ch] || 0);
+  multiByChCount[ch] = multiByChCount[ch] || 0;
   if (multiByChCount[ch] >= 6) continue;
   const id = `OM${String(mIdx++).padStart(3, '0')}`;
+  const normAnswer = [...new Set(
+    (Array.isArray(item.answer) ? item.answer : [item.answer])
+      .flatMap((a) => String(a || '').toUpperCase().replace(/[^A-D]/g, '').split(''))
+      .filter(Boolean)
+  )];
   const ok = pushCard({
     id,
-    deck: 'objective',
+    deck: 'multi',
     chapter: item.chapter,
     optional15to17: false,
     examWeight: 2,
@@ -107,75 +160,89 @@ for (const item of pool.multis) {
     isMulti: true,
     question: item.question,
     options: item.options,
-    answer: item.answer,
+    answer: normAnswer,
     explanation: item.explanation || '',
     source: item.source
   });
   if (ok) multiByChCount[ch]++;
 }
 
-// 4. 严格数据质量断言
+// 8. 严格 SSOT 数据质量断言
 for (const c of allCards) {
   if (!c.question || c.question.length < 5) throw new Error(`Invalid question on ${c.id}`);
-  if (c.deck === 'objective') {
+  if (c.deck === 'single' || c.deck === 'multi') {
     if (!Array.isArray(c.options) || c.options.length !== 4) throw new Error(`Bad options on ${c.id}`);
     if (!Array.isArray(c.answer) || !c.answer.length) throw new Error(`Bad answer on ${c.id}`);
     const optKeys = new Set(c.options.map((o) => o.key));
     for (const k of c.answer) {
       if (!optKeys.has(k)) throw new Error(`Answer key "${k}" not in options on ${c.id}`);
     }
-    if (c.isMulti && c.answer.length < 2) throw new Error(`Multi with <2 answers on ${c.id}`);
-    if (!c.isMulti && c.answer.length !== 1) throw new Error(`Single with !=1 answer on ${c.id}`);
-  } else {
-    if (!c.answer || !c.answer.core || !c.answer.points) throw new Error(`Incomplete structured answer on ${c.id}`);
-    if (!Array.isArray(c.rubric) || !c.rubric.length) throw new Error(`Missing rubric on ${c.id}`);
-  }
-  if (c.deck === 'analysis') {
+    if (c.deck === 'multi' && c.answer.length < 2) throw new Error(`Multi with <2 answers on ${c.id}`);
+    if (c.deck === 'single' && c.answer.length !== 1) throw new Error(`Single with !=1 answer on ${c.id}`);
+  } else if (c.deck === 'short') {
+    if (!c.verbatim || !Array.isArray(c.rubric) || !c.rubric.length) throw new Error(`Bad short card ${c.id}`);
+  } else if (c.deck === 'material') {
+    if (!c.material || !Array.isArray(c.subQuestions) || c.subQuestions.length !== 2) {
+      throw new Error(`Material card ${c.id} must have 2 subQuestions`);
+    }
+    const subSum = c.subQuestions.reduce((s, q) => s + Number(q.maxScore || 0), 0);
+    if (subSum !== 15) throw new Error(`Material card ${c.id} subQuestions sum=${subSum} (expected 15)`);
+    for (const sq of c.subQuestions) {
+      if (!sq.question || !sq.answer || !Array.isArray(sq.rubric) || !sq.rubric.length) {
+        throw new Error(`Incomplete subQuestion on ${c.id}`);
+      }
+    }
+  } else if (c.deck === 'analysis') {
     if (typeof c.isCorrect !== 'boolean') throw new Error(`Missing isCorrect on ${c.id}`);
-    if (!Array.isArray(c.reasonOptions) || c.reasonOptions.filter(o => o.correct).length !== 1) {
+    if (!Array.isArray(c.steps) || c.steps.length !== 3) throw new Error(`Bad steps on ${c.id}`);
+    if (!Array.isArray(c.reasonOptions) || c.reasonOptions.filter((o) => o.correct).length !== 1) {
       throw new Error(`Bad reasonOptions on ${c.id}`);
     }
+  } else if (c.deck === 'essay') {
+    if (!c.answer || !c.answer.core || !c.answer.points) throw new Error(`Incomplete essay ${c.id}`);
+    if (!Array.isArray(c.rubric) || !c.rubric.length) throw new Error(`Missing rubric on ${c.id}`);
+  } else {
+    throw new Error(`Unknown deck "${c.deck}" on ${c.id}`);
   }
 }
 
-// 5. 定义 3 套正宗本部历年真题原卷（供模考页一键还原开考）
+// 9. 3 套正宗哈工大本部历年真题原卷（严格对齐 10单+8多+2辨析+2简答+3论述+1材料双问=68分）
 const realPapers = [
   {
     id: 'paper_2026_spring',
     name: '2026春 · 哈工大本部（南岗校区）原卷',
-    desc: '10单 + 8多 + 2辨析 + 2简答 + 3论述 + 1材料(2问) · 完整还原',
+    desc: '10单(10) + 8多(16) + 2辨析(6) + 2简答(6) + 3论述(15) + 1材料双问(7+8) = 68分 · 100%还原',
     singles: ['OR26S01', 'OR26S02', 'OR26S03', 'OR26S04', 'OR26S05', 'OR26S06', 'OR26S07', 'OR26S08', 'OR26S09', 'OR26S10'],
     multis: ['OR26M11', 'OR26M12', 'OR26M13', 'OR26M14', 'OR26M15', 'OR26M16', 'OR26M17', 'OR26M18'],
     analyses: ['A001', 'A002'],
-    shorts: ['S004', 'S013'],
-    essays: ['S010', 'S026', 'S019'],
+    shorts: ['SH003', 'SH004'],
+    essays: ['E010', 'E026', 'E019'],
     materials: ['M001']
   },
   {
     id: 'paper_2025_fall',
     name: '2025秋 · 哈工大本部原卷（客观高频补齐）',
-    desc: '全套真题主观（2辨+2简+3论+丁香人才周材料）+ 精选10单8多',
-    singles: [], // 空数组表示模考引擎自动按 1-14 章抽 10 道高频单选补齐客观卷
+    desc: '全套真题主观（2辨+2简+3论+哈尔滨丁香人才周/哈工大材料双问）+ 精选10单8多',
+    singles: [],
     multis: [],
     analyses: ['A003', 'A004'],
-    shorts: ['S001', 'S002'],
-    essays: ['S026', 'S014', 'S007'],
+    shorts: ['SH001', 'SH002'],
+    essays: ['E026', 'E014', 'E007'],
     materials: ['M002']
   },
   {
     id: 'paper_2025_spring',
     name: '2025春 · 哈工大本部原卷（含真题单多选）',
-    desc: '8道原卷单选 + 4道原卷多选(补足至10单8多) + 2辨析 + 2简答 + 3论述 + 1材料',
+    desc: '8道原卷单选 + 5道原卷多选(补足至10单8多) + 2辨析 + 2简答 + 3论述 + 1材料双问',
     singles: ['OR25S01', 'OR25S02', 'OR25S03', 'OR25S04', 'OR25S05', 'OR25S06', 'OR25S07', 'OR25S08'],
     multis: ['OR25M01', 'OR26M13', 'OR25M02', 'OR25M03', 'OR25M04'],
     analyses: ['A005', 'A006'],
-    shorts: ['S029', 'S013'],
-    essays: ['S022', 'S020', 'S027'],
+    shorts: ['SH006', 'SH004'],
+    essays: ['E022', 'E020', 'E027'],
     materials: ['M003']
   }
 ];
 
-// 校验原卷引用的全部 ID 存在
 for (const p of realPapers) {
   for (const field of ['singles', 'multis', 'analyses', 'shorts', 'essays', 'materials']) {
     for (const cid of p[field]) {
@@ -187,24 +254,23 @@ for (const p of realPapers) {
 function calcStats(list) {
   return {
     total: list.length,
-    template: list.filter(c => c.deck === 'template').length,
-    subjective: list.filter(c => c.deck === 'subjective').length,
-    material: list.filter(c => c.deck === 'material').length,
-    analysis: list.filter(c => c.deck === 'analysis').length,
-    objective: list.filter(c => c.deck === 'objective').length,
-    singleChoice: list.filter(c => c.deck === 'objective' && !c.isMulti).length,
-    multiChoice: list.filter(c => c.deck === 'objective' && c.isMulti).length,
+    single: list.filter((c) => c.deck === 'single').length,
+    multi: list.filter((c) => c.deck === 'multi').length,
+    short: list.filter((c) => c.deck === 'short').length,
+    analysis: list.filter((c) => c.deck === 'analysis').length,
+    essay: list.filter((c) => c.deck === 'essay').length,
+    material: list.filter((c) => c.deck === 'material').length,
   };
 }
 
-const coreList = allCards.filter(c => !c.optional15to17);
-const optList = allCards.filter(c => c.optional15to17);
+const coreList = allCards.filter((c) => !c.optional15to17);
+const optList = allCards.filter((c) => c.optional15to17);
 
 const payload = {
-  version: 2,
+  version: 3,
   generatedAt: new Date().toISOString(),
   examDate: '2026-12-31T08:30:00+08:00',
-  title: '哈工大 26秋习概冲刺闪卡',
+  title: '哈工大本部 26秋习概冲刺',
   stats: calcStats(coreList),
   statsAllWith15to17: calcStats(allCards),
   optional15to17Count: optList.length,
@@ -216,15 +282,16 @@ fs.writeFileSync(path.join(dataDir, 'cards.json'), JSON.stringify(payload, null,
 fs.writeFileSync(path.join(dataDir, 'cards.js'), `window.XIGAI_DECK = ${JSON.stringify(payload)};\n`, 'utf8');
 
 const report = {
+  version: 3,
   generatedAt: payload.generatedAt,
   core1to14: payload.stats,
   optional15to17: calcStats(optList),
   all: payload.statsAllWith15to17,
   skippedDuplicates: skippedDup,
   realPapersCount: realPapers.length,
-  chaptersCore: [...new Set(coreList.map(c => c.chapter))]
+  chaptersCore: [...new Set(coreList.map((c) => c.chapter))]
 };
 fs.writeFileSync(path.join(dataDir, 'parse-report.json'), JSON.stringify(report, null, 2), 'utf8');
 
-console.log('=== Build XIGAI_DECK OK ===');
+console.log('=== Build XIGAI_DECK v3 OK ===');
 console.log(JSON.stringify(report, null, 2));
