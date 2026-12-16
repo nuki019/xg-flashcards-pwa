@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="习概冲刺" />
-  <title>哈工大本部 26秋习概冲刺台 · 68分真题版</title>
+  <title>哈工大本部 26秋习概冲刺台 · 60分闭卷版</title>
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" type="image/svg+xml" href="./assets/icon.svg" />
   <link rel="apple-touch-icon" href="./assets/icon.svg" />
@@ -38,16 +38,16 @@
       </div>
     </header>
 
-    <!-- ==================== 视图 1：试卷总览（68分真题地图） ==================== -->
+    <!-- ==================== 视图 1：试卷总览（60分真题地图） ==================== -->
     <main id="view-home" class="view active">
-      <!-- 68 分卷面掌握度仪表盘 -->
+      <!-- 60 分卷面掌握度仪表盘 -->
       <section class="hero-card">
         <div class="hero-top">
           <div>
-            <div class="hero-kicker">哈工大本部（南岗校区）闭卷 · 卷面 68 分结构</div>
+            <div class="hero-kicker">哈工大本部闭卷 · 平时 40 分 + 期末卷面 60 分</div>
             <div class="hero-score-row">
               <span class="hero-score-num" id="estScoreVal">0.0</span>
-              <span class="hero-score-unit">/ 68 分 预估卷面掌握</span>
+              <span class="hero-score-unit">/ 60 分 预估期末卷面</span>
             </div>
           </div>
           <div class="hero-pills">
@@ -55,7 +55,7 @@
             <span class="stat-pill warn">待清错题 <strong id="wrongCountVal">0</strong></span>
           </div>
         </div>
-        <div class="score-bar-track" aria-label="68分卷面掌握度">
+        <div class="score-bar-track" aria-label="60分卷面掌握度">
           <div class="score-bar-fill" id="estScoreBar"></div>
         </div>
         <div class="hero-subrow">
@@ -69,7 +69,7 @@
         <div class="strategy-head">
           <div>
             <div class="sec-title">智能开刷策略</div>
-            <div class="sec-desc" id="strategyDesc">按本部 68 分真实题型权重均衡抽题，错题 3 步后自动回流</div>
+            <div class="sec-desc" id="strategyDesc">按本部 60 分闭卷真实题型权重均衡抽题，错题 3 步后自动回流</div>
           </div>
           <button type="button" class="btn primary" id="smartStartBtn">▶ 智能开刷</button>
         </div>
@@ -103,7 +103,7 @@
           <div class="banner-icon">🎯</div>
           <div class="banner-body">
             <strong>3 套本部历年原卷模考</strong>
-            <span>26春南岗 / 25秋丁香人才周 / 25春 · 严格 68 分计时</span>
+            <span>26春南岗 / 25秋丁香人才周 / 25春 · 严格 60 分计时</span>
           </div>
           <span class="banner-arrow">→</span>
         </button>
@@ -365,13 +365,13 @@
       </section>
     </main>
 
-    <!-- ==================== 视图 4：68 分真题模考台 ==================== -->
+    <!-- ==================== 视图 4：60 分真题模考台 ==================== -->
     <main id="view-mock" class="view">
       <!-- 未开考时：直接展示 3 套本部原卷 + 随机卷选择器 -->
       <section id="mockLobby" class="mock-lobby">
         <div class="card">
-          <h2 class="sec-title">哈工大本部 68 分全真模考</h2>
-          <p class="sec-desc">严格对齐本部闭卷六大题型：10单(10分) + 8多(16分) + 2辨析(6分) + 2简答(6分) + 3论述(15分) + 1材料双问(7+8=15分)，限时 120 分钟。</p>
+          <h2 class="sec-title">哈工大本部 60 分全真模考</h2>
+          <p class="sec-desc">严格对齐官方大纲 60 分期末闭卷结构：10单(10分) + 8多(8分) + 2辨析(6分) + 2简答(6分) + 3论述(15分) + 1材料双问(7+8=15分)，限时 120 分钟。</p>
           <div id="mockPaperList" class="paper-list"></div>
         </div>
       </section>

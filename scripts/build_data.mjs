@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // 哈工大本部 2026 秋习概冲刺闪卡 PWA（v3 深度定制版）- 单一数据源构建器
-// 严格对齐哈工大本部 68 分真题 6 大实战题型：
-//   single(单选10分) / multi(多选16分) / short(简答一句默写6分) / analysis(辨析三句拆解6分) / essay(论述分条展开15分) / material(材料双问7+8=15分)
+// 严格对齐哈工大本部 60 分官方闭卷期末卷 6 大题型（平时 40 分 + 期末闭卷 60 分）：
+//   single(单选10分) / multi(多选8分) / short(简答一句默写6分) / analysis(辨析三句拆解6分) / essay(论述分条展开15分) / material(材料双问7+8=15分)
 // 用法：D:\SnowLuma\node.exe scripts/build_data.mjs
 
 import fs from 'node:fs';
@@ -100,7 +100,7 @@ for (const c of REAL_AND_CURATED_OBJECTIVES) {
   pushCard({
     ...c,
     deck: isMulti ? 'multi' : 'single',
-    examWeight: isMulti ? 2 : 1,
+    examWeight: 1,
     isMulti,
     optional15to17: Boolean(c.optional15to17),
   });
@@ -125,7 +125,7 @@ for (const item of pool.singles) {
     deck: promotedMulti ? 'multi' : 'single',
     chapter: item.chapter,
     optional15to17: Boolean(item.optional15to17),
-    examWeight: promotedMulti ? 2 : 1,
+    examWeight: 1,
     priorityTag: item.optional15to17 ? '15-17预留' : (promotedMulti ? '多选·原单选勘误' : '高频单选'),
     isMulti: promotedMulti,
     question: item.question,
@@ -155,7 +155,7 @@ for (const item of pool.multis) {
     deck: 'multi',
     chapter: item.chapter,
     optional15to17: false,
-    examWeight: 2,
+    examWeight: 1,
     priorityTag: '多选防坑',
     isMulti: true,
     question: item.question,
@@ -206,12 +206,12 @@ for (const c of allCards) {
   }
 }
 
-// 9. 3 套正宗哈工大本部历年真题原卷（严格对齐 10单+8多+2辨析+2简答+3论述+1材料双问=68分）
+// 9. 3 套正宗哈工大本部历年真题原卷（严格对齐官方 60 分闭卷：10单+8多+2辨析+2简答+3论述+1材料双问=60分）
 const realPapers = [
   {
     id: 'paper_2026_spring',
     name: '2026春 · 哈工大本部（南岗校区）原卷',
-    desc: '10单(10) + 8多(16) + 2辨析(6) + 2简答(6) + 3论述(15) + 1材料双问(7+8) = 68分 · 100%还原',
+    desc: '10单(10) + 8多(8) + 2辨析(6) + 2简答(6) + 3论述(15) + 1材料双问(7+8) = 60分 · 100%还原',
     singles: ['OR26S01', 'OR26S02', 'OR26S03', 'OR26S04', 'OR26S05', 'OR26S06', 'OR26S07', 'OR26S08', 'OR26S09', 'OR26S10'],
     multis: ['OR26M11', 'OR26M12', 'OR26M13', 'OR26M14', 'OR26M15', 'OR26M16', 'OR26M17', 'OR26M18'],
     analyses: ['A001', 'A002'],

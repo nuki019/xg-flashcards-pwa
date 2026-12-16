@@ -7,11 +7,11 @@
   const FC_GROUPS = window.XIGAI_FLASHCARD_GROUPS || [];
   const RAW_FLASHCARDS = window.XIGAI_FLASHCARDS || [];
 
-  const STORAGE_KEY = 'xigai_pwa_v3_state';
-  const PREFS_KEY = 'xigai_pwa_v3_prefs';
-  const AI_KEY = 'xigai_pwa_v3_ai';
+  const STORAGE_KEY = 'hit_xigai_state_v5';
+  const PREFS_KEY = 'hit_xigai_prefs_v5';
+  const AI_KEY = 'hit_xigai_ai_v5';
 
-  // 哈工大本部真实 68 分试卷 6 大题型元数据
+  // 哈工大本部官方 60 分闭卷试卷 6 大题型元数据（平时 40 分 + 期末闭卷 60 分）
   const DECK_SPECS = [
     {
       id: 'single',
@@ -26,8 +26,8 @@
       id: 'multi',
       order: '二、多选题',
       shortName: '多选',
-      examPts: 16,
-      examSpec: '8题×2分 · 拉分大头',
+      examPts: 8,
+      examSpec: '8题×1分 · 易丢分',
       desc: '成组词 + 2030/2060互换 + 哈工大校情与绝对化排雷',
       highlight: true,
     },
@@ -72,12 +72,12 @@
   // 紧凑 3 档快捷策略（替代原马原 6 项手动权重滑块）
   const STRATEGY_PROFILES = {
     balanced: {
-      desc: '按本部 68 分真实分值比例均衡抽题，错题间隔 3 步自动回流',
-      weights: { single: 1.0, multi: 1.5, analysis: 1.0, short: 1.1, essay: 1.3, material: 1.4 },
+      desc: '按本部 60 分闭卷真实分值比例均衡抽题，错题间隔 3 步自动回流',
+      weights: { single: 1.0, multi: 1.4, analysis: 1.0, short: 1.1, essay: 1.4, material: 1.5 },
     },
     quick_score: {
-      desc: '冲刺最快提分组合：高权重聚焦多选(16分) + 简答一句默写(6分) + 辨析(6分)',
-      weights: { single: 0.7, multi: 2.6, analysis: 1.8, short: 2.4, essay: 0.4, material: 0.4 },
+      desc: '冲刺最快提分组合：高权重聚焦多选(8分) + 简答一句默写(6分) + 辨析(6分)',
+      weights: { single: 0.8, multi: 2.5, analysis: 1.8, short: 2.4, essay: 0.4, material: 0.4 },
     },
     big_q: {
       desc: '考前大题攻坚：高权重聚焦 5 分论述(15分) + 15 分双问材料(15分) + 辨析',
@@ -93,10 +93,11 @@
 
   const $ = (id) => document.getElementById(id);
 
-  // ===== 持久化状态 =====
-  function loadJson(key, fallback) {
+  // ===== 持久化状态（自动兼容旧键迁移至 hit_xigai_* 隔离前缀） =====
+  function loadJson(key, fallback, legacyKey = null) {
     try {
-      const raw = localStorage.getItem(key);
+      let raw = localStorage.getItem(key);
+      if (!raw && legacyKey) raw = localStorage.getItem(legacyKey);
       return raw ? { ...fallback, ...JSON.parse(raw) } : { ...fallback };
     } catch {
       return { ...fallback };
@@ -108,7 +109,7 @@
     flashMastered: {},
     today: { date: todayStr(), count: 0 },
     mockCount: 0,
-  });
+  }, 'xigai_pwa_v3_state');
   if (!state.flashMastered) state.flashMastered = {};
 
   let prefs = loadJson(PREFS_KEY, {
@@ -117,13 +118,13 @@
     includeCh15to17: false,
     anaFastMode: false,
     essayCloze: false,
-  });
+  }, 'xigai_pwa_v3_prefs');
 
   let aiConfig = loadJson(AI_KEY, {
     endpoint: DEFAULT_AI_ENDPOINT,
     token: '',
     model: '',
-  });
+  }, 'xigai_pwa_v3_ai');
   if (!aiConfig.endpoint) aiConfig.endpoint = DEFAULT_AI_ENDPOINT;
 
   function saveState() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
@@ -234,7 +235,7 @@
     return spec ? spec.shortName : deckId;
   }
 
-  // ===== 倒计时与 68 分掌握度估算 =====
+  // ===== 倒计时与 60 分掌握度估算 =====
   function updateCountdown() {
     const target = new Date(DECK.examDate || '2026-12-31T08:30:00+08:00').getTime();
     const diff = target - Date.now();
@@ -264,7 +265,7 @@
     return { total, mastered, wrong, seen, pct };
   }
 
-  function calcEstimated68Score() {
+  function calcEstimated60Score() {
     let score = 0;
     for (const spec of DECK_SPECS) {
       const st = calcDeckStats(spec.id);
@@ -276,8 +277,12 @@
   }
 
   // ===== 视图切换 =====
-  function switchView(viewName) {
+  function switchView(viewName, opts = {}) {
     if (autoNextTimer) { clearTimeout(autoNextTimer); autoNextTimer = null; }
+    if (viewName === 'study' && !currentCard && !opts.skipAutoEnter) {
+      enterDeck(currentMode || 'smart');
+      return;
+    }
     activeView = viewName;
     document.querySelectorAll('.view').forEach((v) => v.classList.remove('active'));
     const target = $(`view-${viewName}`);
@@ -291,16 +296,13 @@
       renderFlashcards();
     }
     if (viewName === 'mock') renderMockLobby();
-    if (viewName === 'study' && !currentCard) {
-      enterDeck(currentMode || 'smart');
-    }
     window.scrollTo({ top: 0, behavior: 'instant' });
   }
 
   function openModal(id) { $(id).hidden = false; }
   function closeModal(id) { $(id).hidden = true; }
 
-  // ===== 视图 1：试卷总览（68 分地图） =====
+  // ===== 视图 1：试卷总览（60 分地图） =====
   function populateChapterFilter() {
     const chapters = [...new Set(getActiveCards().map((c) => c.chapter))];
     const sel = $('chapterFilter');
@@ -315,10 +317,10 @@
     ensureToday();
     populateChapterFilter();
     const allSt = calcDeckStats('all');
-    const est = calcEstimated68Score();
+    const est = calcEstimated60Score();
 
     $('estScoreVal').textContent = est.toFixed(1);
-    $('estScoreBar').style.width = `${Math.min(100, (est / 68) * 100)}%`;
+    $('estScoreBar').style.width = `${Math.min(100, (est / 60) * 100)}%`;
     $('todayCountVal').textContent = String(state.today.count || 0);
     $('wrongCountVal').textContent = String(allSt.wrong);
     $('masteryText').textContent = `已标会 ${allSt.mastered} / ${allSt.total} 题（${prefs.includeCh15to17 ? '导论 + 第 1–17 章' : '导论 + 第 1–14 章'}）`;
@@ -567,8 +569,8 @@
       showToast(wrongOnly ? '当前没有待清错题！' : '该模块已全部标会，可去模考检验！', 2400);
       return;
     }
-    switchView('study');
     renderStudyCard(first);
+    switchView('study', { skipAutoEnter: true });
   }
 
   function updateStudyTopbar() {
@@ -640,8 +642,8 @@
           ],
         }),
       });
-      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
-      const data = await resp.json();
+      const data = await resp.json().catch(() => ({}));
+      if (!resp.ok) throw new Error(data?.error || `HTTP ${resp.status}`);
       const content = data?.choices?.[0]?.message?.content || data?.reply || data?.content || JSON.stringify(data);
       targetOutEl.innerHTML = `
         <div class="grade-bar"><span>🤖 AI 深度阅卷</span><span>完成</span></div>
@@ -685,7 +687,7 @@
     // 顶部标签
     const typeNameMap = {
       single: '单选题 · 1分',
-      multi: '多选题 · 2分',
+      multi: '多选题 · 1分',
       short: '简答题 · 3分一句默写',
       analysis: '辨析题 · 3分三句拆解',
       essay: '论述题 · 5分分条展开',
@@ -1008,7 +1010,7 @@
     renderStudyCard(historyStack.pop());
   }
 
-  // ===== 视图 4：68 分真题模考台（27 题槽：单10+多8+辨2+简2+论3+材料双问2） =====
+  // ===== 视图 4：60 分真题模考台（27 题槽：单10+多8+辨2+简2+论3+材料双问2） =====
   function renderMockLobby() {
     if (mockSession) {
       $('mockLobby').hidden = true;
@@ -1031,7 +1033,7 @@
     const rndBtn = document.createElement('button');
     rndBtn.type = 'button';
     rndBtn.className = 'paper-btn';
-    rndBtn.innerHTML = `<strong>🎲 26秋 68 分随机仿真模考</strong><span>从当前范围按真题结构随机抽卷：10单+8多+2辨析+2简答+3论述+1材料双问</span>`;
+    rndBtn.innerHTML = `<strong>🎲 26秋 60 分随机仿真模考</strong><span>从当前范围按官方 60 分卷面随机抽卷：10单+8多+2辨析+2简答+3论述+1材料双问</span>`;
     rndBtn.addEventListener('click', () => startMockExam(null));
     list.appendChild(rndBtn);
   }
@@ -1073,7 +1075,7 @@
 
     const questions = [
       ...singles.map((c, i) => ({ section: 'single', numLabel: `${i + 1}`, label: '一、单选题', maxScore: 1, card: c })),
-      ...multis.map((c, i) => ({ section: 'multi', numLabel: `${11 + i}`, label: '二、多选题', maxScore: 2, card: c })),
+      ...multis.map((c, i) => ({ section: 'multi', numLabel: `${11 + i}`, label: '二、多选题', maxScore: 1, card: c })),
       ...analyses.map((c, i) => ({ section: 'analysis', numLabel: `辨${i + 1}`, label: '三、辨析题', maxScore: 3, card: c })),
       ...shorts.map((c, i) => ({ section: 'short', numLabel: `简${i + 1}`, label: '四、简答题', maxScore: 3, card: c })),
       ...essays.map((c, i) => ({ section: 'essay', numLabel: `论${i + 1}`, label: '五、论述题', maxScore: 5, card: c })),
@@ -1096,7 +1098,7 @@
 
     const totalMax = questions.reduce((s, q) => s + q.maxScore, 0);
     mockSession = {
-      title: paper ? paper.name : '26秋 68 分随机仿真模考',
+      title: paper ? paper.name : '26秋 60 分随机仿真模考',
       questions,
       totalMax,
       answers: {},
@@ -1113,9 +1115,15 @@
       const mm = String(Math.floor(mockSession.remainSec / 60)).padStart(2, '0');
       const ss = String(mockSession.remainSec % 60).padStart(2, '0');
       $('mockTimerBadge').textContent = `${mm}:${ss}`;
+      if (mockSession.remainSec === 0) {
+        clearInterval(mockTimerHandle);
+        mockTimerHandle = null;
+        showToast('⏰ 120 分钟考试时间到，已为你自动交卷估分！', 3200);
+        submitMockExam();
+      }
     }, 1000);
 
-    $('mockPaperTitle').textContent = paper ? paper.name.split('·')[0].trim() + '原卷' : '68分随机模考';
+    $('mockPaperTitle').textContent = paper ? paper.name.split('·')[0].trim() + '原卷' : '60分随机模考';
     $('mockTimerBadge').textContent = '120:00';
     $('submitMockBtn').textContent = '交卷估分';
     $('submitMockBtn').disabled = false;
@@ -1485,11 +1493,18 @@
     $('studyPrevBtn').addEventListener('click', goPrevCard);
     $('studyNextBtn').addEventListener('click', goNextCard);
     $('studyWrongToggleBtn').addEventListener('click', () => {
-      wrongOnly = !wrongOnly;
+      const nextWrong = !wrongOnly;
+      wrongOnly = nextWrong;
       $('wrongOnlyToggle').checked = wrongOnly;
       const nxt = pickNextCard();
-      if (nxt) renderStudyCard(nxt);
-      else showToast(wrongOnly ? '当前模块无错题' : '当前模块已全部标会');
+      if (nxt) {
+        renderStudyCard(nxt);
+      } else {
+        wrongOnly = !nextWrong;
+        $('wrongOnlyToggle').checked = wrongOnly;
+        updateStudyTopbar();
+        showToast(nextWrong ? '当前模块暂无待清错题' : '当前模块已全部标会');
+      }
     });
 
     // 多选提交
@@ -1617,8 +1632,8 @@
       callAiGrade(p, $('matCombinedGradeOut'));
     });
 
-    // 底部掌握度打卡
-    document.querySelectorAll('.rate-btn').forEach((btn) => {
+    // 底部掌握度打卡（严格限定 #ratingBar 内，避免误绑到翻卡页的 .rate-btn！）
+    $('ratingBar').querySelectorAll('.rate-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
         if (!currentCard) return;
         const r = btn.dataset.rate;

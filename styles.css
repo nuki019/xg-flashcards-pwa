@@ -463,7 +463,8 @@ html, body {
 .fc-card {
   position: relative;
   width: 100%;
-  min-height: 310px;
+  display: grid;
+  min-height: 290px;
   transform-style: preserve-3d;
   transition: transform 0.42s cubic-bezier(0.22, 0.9, 0.32, 1);
 }
@@ -472,8 +473,8 @@ html, body {
 }
 
 .fc-face {
-  position: absolute;
-  inset: 0;
+  grid-area: 1 / 1;
+  position: relative;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
   background: var(--surface);

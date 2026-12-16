@@ -1,4 +1,4 @@
-const CACHE_NAME = 'xigai-pwa-v4';
+const CACHE_NAME = 'xigai-pwa-v5';
 const ASSETS = [
   './',
   './index.html',
