@@ -1,24 +1,17 @@
 {
-  "name": "习概闪卡",
-  "short_name": "习概闪卡",
-  "description": "习近平新时代中国特色社会主义思想概论复习闪卡",
+  "name": "哈工大 26秋习概冲刺闪卡",
+  "short_name": "习概冲刺",
+  "description": "哈工大本部 2026 秋习近平新时代中国特色社会主义思想概论期末冲刺 PWA（12月31日闭卷）：1–14章基础知识挖空速通、本部3套历年真题、辨析两步闯关、高纯度单多选、材料分析与本地/AI双引擎判题",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "orientation": "portrait",
-  "background_color": "#f7f7f2",
-  "theme_color": "#f7f7f2",
+  "background_color": "#f6f8f6",
+  "theme_color": "#f6f8f6",
   "icons": [
     {
-      "src": "assets/icon-192.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any maskable"
-    },
-    {
-      "src": "assets/icon-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
+      "src": "assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
       "purpose": "any maskable"
     }
   ]
