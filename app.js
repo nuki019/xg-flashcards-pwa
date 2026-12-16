@@ -403,6 +403,7 @@
         fcGroup = g.id;
         rebuildFlashQueue(false);
         renderFlashcards();
+        btn.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
       });
       tabsEl.appendChild(btn);
     }
@@ -412,18 +413,18 @@
     const pct = groupAll.length ? Math.round((masteredCnt / groupAll.length) * 100) : 0;
 
     $('fcUnmasteredOnly').checked = fcUnmasteredOnly;
-    $('fcMasteredPill').textContent = `已记住 ${masteredCnt} / ${groupAll.length}`;
+    $('fcMasteredPill').textContent = `会 ${masteredCnt}/${groupAll.length}`;
     $('fcProgressBar').style.width = `${pct}%`;
 
     const cardEl = $('fcCard');
     cardEl.classList.toggle('flipped', fcFlipped);
 
     if (!fcQueue.length) {
-      $('fcCounter').textContent = '0 / 0';
+      $('fcCounter').textContent = '0/0';
       $('fcFrontGroup').textContent = '🎉 全部完成';
       $('fcFrontTag').textContent = '已清空';
       $('fcFrontId').textContent = '';
-      $('fcFrontText').textContent = '本组闪卡已全部标记为「已记住」！点击右上角「↺ 重置」或关闭「仅未记住」可再过一遍。';
+      $('fcFrontText').textContent = '本组闪卡已全部标记为「已记住」！点击右上角「↺」或取消「仅未会」可再过一遍。';
       $('fcBackTag').textContent = '';
       $('fcBackId').textContent = '';
       $('fcBackText').textContent = '可以切到「📝 刷题」或「🎯 模考」实战检验！';
@@ -437,7 +438,7 @@
     const gMeta = FC_GROUPS.find((g) => g.id === fc.group);
     const isMastered = Boolean(state.flashMastered[fc.id]);
 
-    $('fcCounter').textContent = `第 ${fcIdx + 1} / ${fcQueue.length} 张`;
+    $('fcCounter').textContent = `${fcIdx + 1}/${fcQueue.length}`;
     $('fcFrontGroup').textContent = gMeta ? gMeta.short : fc.group;
     $('fcFrontTag').textContent = isMastered ? `✓ 已记住 · ${fc.tag}` : fc.tag;
     $('fcFrontId').textContent = `#${fc.id}`;
@@ -1453,7 +1454,6 @@
       const dx = endX - fcTouchStartX;
       if (Math.abs(dx) > 55) stepFlashcard(dx < 0 ? 1 : -1);
     }, { passive: true });
-    $('fcFlipBtn').addEventListener('click', flipFlashcard);
     $('fcPrevBtn').addEventListener('click', () => stepFlashcard(-1));
     $('fcNextBtn').addEventListener('click', () => stepFlashcard(1));
     $('fcKnowBtn').addEventListener('click', () => markFlashcard(true));

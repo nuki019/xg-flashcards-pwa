@@ -146,28 +146,30 @@
 
     <!-- ==================== 视图 2：一级核心页「🃏 正反面翻卡闪卡」 ==================== -->
     <main id="view-flashcards" class="view">
+      <!-- 单行横向可滑分类栏 -->
       <div class="fc-topbar">
-        <div class="conf-tabs" id="fcGroupTabs"></div>
+        <div class="conf-tabs fc-tabs-row" id="fcGroupTabs"></div>
       </div>
 
-      <div class="fc-status-bar card">
+      <!-- 单行极简进度与工具栏 -->
+      <div class="fc-status-bar">
         <div class="fc-status-left">
-          <span class="fc-counter" id="fcCounter">1 / 74</span>
-          <span class="fc-mastered-pill" id="fcMasteredPill">已记住 0 / 74</span>
+          <span class="fc-counter" id="fcCounter">1/74</span>
+          <span class="fc-mastered-pill" id="fcMasteredPill">会 0/74</span>
         </div>
         <div class="fc-status-right">
-          <label class="ctrl-toggle sm">
+          <label class="fc-mini-toggle" title="仅刷未记住的卡片">
             <input type="checkbox" id="fcUnmasteredOnly" />
-            <span>仅未记住</span>
+            <span>仅未会</span>
           </label>
-          <button type="button" class="chip-btn sm" id="fcShuffleBtn">🔀 乱序</button>
-          <button type="button" class="chip-btn sm" id="fcResetGroupBtn">↺ 重置</button>
+          <button type="button" class="fc-mini-btn" id="fcShuffleBtn" title="乱序洗牌">🔀</button>
+          <button type="button" class="fc-mini-btn" id="fcResetGroupBtn" title="重置本组进度">↺</button>
         </div>
       </div>
 
-      <div class="thin-progress"><div id="fcProgressBar"></div></div>
+      <div class="thin-progress fc-thin-prog"><div id="fcProgressBar"></div></div>
 
-      <!-- 3D 正反面翻转闪卡舞台 -->
+      <!-- 3D 正反面翻转闪卡舞台（高屏占比） -->
       <section class="fc-scene" id="fcScene" tabindex="0" aria-label="点击翻转闪卡">
         <div class="fc-card" id="fcCard">
           <!-- 正面：出题眼 -->
@@ -180,7 +182,7 @@
             <div class="fc-front-body">
               <div class="fc-question" id="fcFrontText">加载中...</div>
             </div>
-            <div class="fc-face-foot">👆 点击卡片或按空格键翻看答案</div>
+            <div class="fc-face-foot">👆 点击卡片或按空格翻面</div>
           </div>
 
           <!-- 背面：标准答案 + 避坑提醒 -->
@@ -194,18 +196,17 @@
               <div class="fc-answer" id="fcBackText"></div>
               <div class="fc-note" id="fcBackNote" hidden></div>
             </div>
-            <div class="fc-face-foot">点击可翻回正面 · 左/右滑切换卡片</div>
+            <div class="fc-face-foot">点击翻回正面 · 左右滑切卡</div>
           </div>
         </div>
       </section>
 
-      <!-- 底部翻卡控制条 -->
+      <!-- 单行底部翻卡控制条（点卡片即可翻面，省出一整行空间） -->
       <div class="fc-actions">
-        <button type="button" class="btn ghost" id="fcPrevBtn">‹ 上一张</button>
+        <button type="button" class="btn ghost fc-nav-btn" id="fcPrevBtn" aria-label="上一张">‹</button>
         <button type="button" class="rate-btn r-bad" id="fcForgotBtn">✕ 没记住</button>
-        <button type="button" class="btn secondary" id="fcFlipBtn">🔄 翻面</button>
         <button type="button" class="rate-btn r-ok" id="fcKnowBtn">✓ 已记住</button>
-        <button type="button" class="btn ghost" id="fcNextBtn">下一张 ›</button>
+        <button type="button" class="btn ghost fc-nav-btn" id="fcNextBtn" aria-label="下一张">›</button>
       </div>
       <div class="fc-kbd-hint">快捷键：空格翻面 · ← / → 切卡 · 1 没记住 · 2 已记住</div>
     </main>
