@@ -1,4 +1,5 @@
-const CACHE_NAME = 'xigai-pwa-v9';
+const CACHE_NAME = 'xigai-pwa-v10';
+const FETCH_TIMEOUT_MS = 2800;
 const ASSETS = [
   './',
   './index.html',
@@ -6,6 +7,8 @@ const ASSETS = [
   './app.js',
   './manifest.webmanifest',
   './assets/icon.svg',
+  './assets/icon-192.png',
+  './assets/icon-512.png',
   './data/cards.js',
   './data/flashcards.js'
 ];
@@ -24,7 +27,13 @@ self.addEventListener('activate', (event) => {
   );
 });
 
-// Network-First：联网时每次刷新立即拉取最新版本，离线时自动回退本地缓存
+function fetchWithTimeout(req, ms) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), ms);
+  return fetch(req, { signal: ctrl.signal }).finally(() => clearTimeout(timer));
+}
+
+// Network-First with 2.8s weak-network timeout & offline navigation fallback
 self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET') return;
@@ -32,7 +41,7 @@ self.addEventListener('fetch', (event) => {
   if (url.pathname.startsWith('/api/') || url.pathname === '/healthz') return;
 
   event.respondWith(
-    fetch(req)
+    fetchWithTimeout(req, FETCH_TIMEOUT_MS)
       .then((resp) => {
         if (resp && resp.status === 200 && resp.type === 'basic') {
           const copy = resp.clone();
@@ -40,6 +49,14 @@ self.addEventListener('fetch', (event) => {
         }
         return resp;
       })
-      .catch(() => caches.match(req))
+      .catch(async () => {
+        const cached = await caches.match(req);
+        if (cached) return cached;
+        if (req.mode === 'navigate') {
+          const fallback = await caches.match('./index.html');
+          if (fallback) return fallback;
+        }
+        return new Response('Offline', { status: 503, statusText: 'Service Unavailable' });
+      })
   );
 });

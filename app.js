@@ -10,6 +10,7 @@
   const STORAGE_KEY = 'hit_xigai_state_v5';
   const PREFS_KEY = 'hit_xigai_prefs_v5';
   const AI_KEY = 'hit_xigai_ai_v5';
+  const MOCK_KEY = 'hit_xigai_mock_v5';
 
   // 哈工大本部官方 60 分闭卷试卷 6 大题型元数据（平时 40 分 + 期末闭卷 60 分）
   const DECK_SPECS = [
@@ -147,11 +148,13 @@
   let wrongOnly = false;
 
   let currentCard = null;
+  let countedCardId = null;
   let historyStack = [];
   let recentSeen = [];
   let sessionStep = 0;
   let wrongAtStep = {};
   let autoNextTimer = null;
+  let aiRequestBusy = false;
 
   // 当前单卡局部交互状态
   let choiceSelected = new Set();
@@ -167,6 +170,8 @@
   let fcIdx = 0;
   let fcFlipped = false;
   let fcTouchStartX = 0;
+  let fcTouchStartY = 0;
+  let fcSuppressClickUntil = 0;
 
   // 模考状态
   let mockSession = null;
@@ -512,6 +517,13 @@
   }
 
   // ===== 抽题调度引擎 =====
+  function getTotalInFilter(mode = currentMode) {
+    let list = getActiveCards();
+    if (mode !== 'smart') list = list.filter((c) => c.deck === mode);
+    if (currentChapter !== 'all') list = list.filter((c) => c.chapter === currentChapter);
+    return list.length;
+  }
+
   function getPool(mode = currentMode) {
     let list = getActiveCards();
     if (mode !== 'smart') list = list.filter((c) => c.deck === mode);
@@ -524,12 +536,25 @@
     return list;
   }
 
+  function emptyPoolMessage(mode = currentMode, isWrongMode = wrongOnly) {
+    if (getTotalInFilter(mode) === 0) {
+      return '当前章节该题型暂无题目，请切回「全书章节」或切换题型';
+    }
+    if (isWrongMode) return '当前范围内没有待清错题！';
+    return '该范围已全部标会，可切其他题型或去模考检验！';
+  }
+
   function cardPriority(card) {
     const p = getCardProg(card.id);
     const prof = STRATEGY_PROFILES[prefs.strategy] || STRATEGY_PROFILES.balanced;
     let w = prof.weights[card.deck] || 1.0;
     if (p.wrong) w *= 2.8;
     else if (p.reviews === 0) w *= 1.4;
+    if (!p.mastered && p.lastAt > 0) {
+      const ageHrs = (Date.now() - p.lastAt) / 3600000;
+      if (ageHrs >= 72) w *= 2.1;
+      else if (ageHrs >= 24) w *= 1.6;
+    }
     if (/真题|连续|热点/.test(card.priorityTag || '')) w *= 1.35;
     return w;
   }
@@ -577,11 +602,28 @@
 
     const first = opts.targetCard || pickNextCard();
     if (!first) {
-      showToast(wrongOnly ? '当前没有待清错题！' : '该模块已全部标会，可去模考检验！', 2400);
+      showToast(emptyPoolMessage(mode, wrongOnly), 2600);
       return;
     }
     renderStudyCard(first);
     switchView('study', { skipAutoEnter: true });
+  }
+
+  function updateCardStateBadge(card) {
+    const badge = $('qStateBadge');
+    if (!badge || !card) return;
+    const p = getCardProg(card.id);
+    badge.hidden = false;
+    if (p.mastered) {
+      badge.className = 'badge state-badge ok';
+      badge.textContent = '✓ 已会';
+    } else if (p.wrong) {
+      badge.className = 'badge state-badge bad';
+      badge.textContent = '✕ 错题';
+    } else {
+      badge.className = 'badge state-badge';
+      badge.textContent = p.reviews > 0 ? '复习中' : '未学';
+    }
   }
 
   function updateStudyTopbar() {
@@ -593,20 +635,33 @@
     $('studyProgressBar').style.width = `${st.pct}%`;
     $('studyWrongNum').textContent = String(st.wrong);
     $('studyWrongToggleBtn').classList.toggle('active', wrongOnly);
+    if (currentCard) updateCardStateBadge(currentCard);
   }
 
   // ===== 本地关键词采分点判分器（兼容简答 3分 / 辨析 3分 / 论述 5分 / 材料单问 7或8分） =====
+  const VERDICT_FALSE_SYNONYMS = ['错误', '片面', '不对', '不成立', '不准确', '割裂', '偏颇', '不科学', '有误', '不正确', '不能'];
+  const VERDICT_TRUE_SYNONYMS = ['正确', '成立', '合理', '科学', '准确', '无误', '是对的'];
+
   function scoreRubric(rubric, userText, maxScore) {
     const norm = String(userText || '').toLowerCase().replace(/\s+/g, '');
     const weightTotal = (rubric || []).reduce((s, r) => s + Number(r.weight || 1), 0) || 1;
     let hitW = 0;
     const details = (rubric || []).map((r) => {
-      const kws = r.keywords || [];
-      const matched = kws.filter((k) => norm.includes(String(k).toLowerCase()));
-      const need = kws.length >= 4 ? 2 : 1;
+      const baseKws = (r.keywords || []).map((k) => String(k).trim()).filter((k) => k.length >= 2);
+      const isVerdictPoint = /定性|判对错|正确|错误|片面|观点/.test(String(r.point || '')) && Number(r.weight || 1) <= 1.5;
+      let kws = baseKws;
+      let need = baseKws.length >= 4 ? 2 : 1;
+      if (isVerdictPoint) {
+        const isFalseVerdict = baseKws.some((k) => /错误|片面|割裂|偏颇|不对|不准确|不科学|不能|不是/.test(k))
+          || /错误|片面|不成立|不对/.test(String(r.point || ''));
+        const extra = isFalseVerdict ? VERDICT_FALSE_SYNONYMS : VERDICT_TRUE_SYNONYMS;
+        kws = [...new Set([...baseKws, ...extra])];
+        need = 1;
+      }
+      const matched = kws.filter((k) => norm.includes(k.toLowerCase()));
       const ratio = matched.length >= need ? 1 : matched.length > 0 ? 0.5 : 0;
       hitW += ratio * Number(r.weight || 1);
-      return { point: r.point, weight: r.weight, ratio, matched };
+      return { point: r.point, weight: r.weight, ratio, matched: matched.slice(0, 4) };
     });
     const ratio = hitW / weightTotal;
     const score = Math.round(ratio * maxScore * 2) / 2;
@@ -628,12 +683,23 @@
     `;
   }
 
-  // ===== AI 深度阅卷（100% 兼容马原服务端 POST /api/grade，内置 <=1700 字长度保护） =====
-  async function callAiGrade(promptText, targetOutEl) {
-    if (!aiConfig.endpoint) {
+  // ===== AI 深度阅卷（100% 兼容马原服务端 POST /api/grade，内置 <=1700 字长度保护与防连点锁） =====
+  async function callAiGrade(promptText, targetOutEl, triggerBtn = null) {
+    if (aiRequestBusy) {
+      showToast('AI 正在阅卷中，请稍候...', 1200);
+      return;
+    }
+    const endpoint = (aiConfig.endpoint || '').trim() || DEFAULT_AI_ENDPOINT;
+    if (!endpoint) {
       openModal('aiModal');
       $('aiTestStatus').textContent = '请先填写你的马原转发网关 URL（如 https://你的域名/api/grade），或直接使用本地秒判。';
       return;
+    }
+    aiRequestBusy = true;
+    const origBtnText = triggerBtn ? triggerBtn.textContent : '';
+    if (triggerBtn) {
+      triggerBtn.disabled = true;
+      triggerBtn.textContent = '🤖 阅卷中...';
     }
     targetOutEl.hidden = false;
     targetOutEl.innerHTML = `<div class="grade-bar"><span>🤖 AI 阅卷中...</span><span>请稍候</span></div>`;
@@ -641,7 +707,7 @@
     const headers = { 'Content-Type': 'application/json' };
     if (aiConfig.token) headers.Authorization = `Bearer ${aiConfig.token}`;
     try {
-      const resp = await fetch(aiConfig.endpoint, {
+      const resp = await fetch(endpoint, {
         method: 'POST',
         headers,
         body: JSON.stringify({
@@ -665,13 +731,22 @@
         <div class="grade-bar"><span>AI 阅卷暂不可用</span><span>${escapeHtml(err.message)}</span></div>
         <div style="font-size:12.5px;color:var(--muted);">请检查右上角 🤖 网关地址与网络，或改用「本地秒判」。</div>
       `;
+    } finally {
+      aiRequestBusy = false;
+      if (triggerBtn) {
+        triggerBtn.disabled = false;
+        triggerBtn.textContent = origBtnText;
+      }
     }
   }
 
   function recordOutcome(cardId, { isWrong, mastered = false }) {
     const p = getCardProg(cardId);
     ensureToday();
-    state.today.count++;
+    if (countedCardId !== cardId) {
+      state.today.count++;
+      countedCardId = cardId;
+    }
     state.progress[cardId] = {
       mastered: mastered ? true : isWrong ? false : p.mastered,
       wrong: Boolean(isWrong),
@@ -689,6 +764,7 @@
     if (!card) return;
     if (autoNextTimer) { clearTimeout(autoNextTimer); autoNextTimer = null; }
     currentCard = card;
+    countedCardId = null;
     sessionStep++;
     recentSeen.push(card.id);
     if (recentSeen.length > 16) recentSeen.shift();
@@ -809,7 +885,7 @@
       ${card.explanation ? `<div style="margin-top:4px;">解析：${escapeHtml(card.explanation)}</div>` : ''}
     `;
 
-    recordOutcome(card.id, { isWrong: !isRight });
+    recordOutcome(card.id, { isWrong: !isRight, mastered: isRight });
     if (isRight && card.deck === 'single' && prefs.autoNextOnCorrect) {
       autoNextTimer = setTimeout(() => { autoNextTimer = null; goNextCard(); }, 750);
     }
@@ -1002,6 +1078,7 @@
         out.hidden = false;
         out.innerHTML = renderGradeHtml(res, `${sq.label}秒判`);
         $(`matSubAns_${i}`).hidden = false;
+        recordOutcome(card.id, { isWrong: res.ratio < 0.6 });
       });
     });
   }
@@ -1010,7 +1087,7 @@
     if (currentCard) historyStack.push(currentCard);
     const nxt = pickNextCard(currentCard?.id);
     if (!nxt) {
-      showToast('当前卡组已全部刷完！', 2200);
+      showToast(emptyPoolMessage(currentMode, wrongOnly), 2400);
       return;
     }
     renderStudyCard(nxt);
@@ -1021,11 +1098,198 @@
     renderStudyCard(historyStack.pop());
   }
 
-  // ===== 视图 4：60 分真题模考台（27 题槽：单10+多8+辨2+简2+论3+材料双问2） =====
+  // ===== 视图 4：60 分真题模考台（27 题槽：单10+多8+辨2+简2+论3+材料双问2，支持刷新持久化） =====
+  function saveMockSession() {
+    if (!mockSession) {
+      localStorage.removeItem(MOCK_KEY);
+      return;
+    }
+    try {
+      const answers = {};
+      for (const [k, v] of Object.entries(mockSession.answers || {})) {
+        answers[k] = v instanceof Set ? { __set: [...v] } : v;
+      }
+      const payload = {
+        title: mockSession.title,
+        shortTitle: mockSession.shortTitle || mockSession.title,
+        totalMax: mockSession.totalMax,
+        idx: mockSession.idx,
+        submitted: Boolean(mockSession.submitted),
+        deadlineTs: mockSession.deadlineTs,
+        report: mockSession.report || null,
+        wrongSynced: Boolean(mockSession.wrongSynced),
+        answers,
+        slots: mockSession.questions.map((q) => ({
+          section: q.section,
+          numLabel: q.numLabel,
+          label: q.label,
+          maxScore: q.maxScore,
+          cardId: q.card.id,
+          subQIdx: q.subQ ? q.card.subQuestions.indexOf(q.subQ) : -1,
+        })),
+      };
+      localStorage.setItem(MOCK_KEY, JSON.stringify(payload));
+    } catch {}
+  }
+
+  function clearMockTimer() {
+    if (mockTimerHandle) {
+      clearInterval(mockTimerHandle);
+      mockTimerHandle = null;
+    }
+  }
+
+  function updateMockTimerBadge() {
+    if (!mockSession) return;
+    const remainSec = mockSession.submitted
+      ? 0
+      : Math.max(0, Math.ceil((mockSession.deadlineTs - Date.now()) / 1000));
+    const mm = String(Math.floor(remainSec / 60)).padStart(2, '0');
+    const ss = String(remainSec % 60).padStart(2, '0');
+    $('mockTimerBadge').textContent = mockSession.submitted ? '已交卷' : `${mm}:${ss}`;
+    return remainSec;
+  }
+
+  function startMockTimer() {
+    clearMockTimer();
+    if (!mockSession || mockSession.submitted) return;
+    const initialRemain = updateMockTimerBadge();
+    if (initialRemain <= 0) {
+      submitMockExam(true);
+      return;
+    }
+    mockTimerHandle = setInterval(() => {
+      if (!mockSession || mockSession.submitted) {
+        clearMockTimer();
+        return;
+      }
+      const remain = updateMockTimerBadge();
+      if (remain <= 0) {
+        clearMockTimer();
+        showToast('⏰ 120 分钟考试时间到，已为你自动交卷估分！', 3200);
+        submitMockExam(true);
+      }
+    }, 1000);
+  }
+
+  function restoreMockSession() {
+    try {
+      const raw = localStorage.getItem(MOCK_KEY);
+      if (!raw) return;
+      const saved = JSON.parse(raw);
+      if (!saved || !Array.isArray(saved.slots) || !saved.slots.length) return;
+      const byId = new Map(RAW_CARDS.map((c) => [c.id, c]));
+      const questions = [];
+      for (const s of saved.slots) {
+        const card = byId.get(s.cardId);
+        if (!card) return;
+        const slot = {
+          section: s.section,
+          numLabel: s.numLabel,
+          label: s.label,
+          maxScore: s.maxScore,
+          card,
+        };
+        if (s.subQIdx >= 0 && Array.isArray(card.subQuestions) && card.subQuestions[s.subQIdx]) {
+          slot.subQ = card.subQuestions[s.subQIdx];
+        }
+        questions.push(slot);
+      }
+      const answers = {};
+      for (const [k, v] of Object.entries(saved.answers || {})) {
+        answers[k] = v && typeof v === 'object' && Array.isArray(v.__set) ? new Set(v.__set) : v;
+      }
+      mockSession = {
+        title: saved.title,
+        shortTitle: saved.shortTitle || saved.title,
+        questions,
+        totalMax: saved.totalMax,
+        answers,
+        idx: Math.min(Math.max(0, Number(saved.idx || 0)), questions.length - 1),
+        submitted: Boolean(saved.submitted),
+        report: saved.report || null,
+        wrongSynced: Boolean(saved.wrongSynced),
+        deadlineTs: Number(saved.deadlineTs || Date.now() + 120 * 60 * 1000),
+      };
+    } catch {
+      localStorage.removeItem(MOCK_KEY);
+    }
+  }
+
+  function renderMockReportCard() {
+    const rc = $('mockReportCard');
+    if (!mockSession || !mockSession.submitted || !mockSession.report) {
+      rc.hidden = true;
+      return;
+    }
+    const wrongCardIds = [...new Set(
+      mockSession.questions
+        .map((q, i) => {
+          const got = mockSession.report.perQ[i] || 0;
+          const isBad = (q.section === 'single' || q.section === 'multi')
+            ? got < q.maxScore
+            : got < q.maxScore * 0.6;
+          return isBad ? q.card.id : null;
+        })
+        .filter(Boolean)
+    )];
+
+    rc.hidden = false;
+    rc.innerHTML = `
+      <div class="grade-bar" style="font-size:15.5px;">
+        <span>📊 ${escapeHtml(mockSession.title)} · 估分成绩单</span>
+        <span>${mockSession.report.totalGot} / ${mockSession.totalMax} 分</span>
+      </div>
+      <div class="report-grid">
+        ${Object.values(mockSession.report.bySec).map((s) => `
+          <div class="report-cell">
+            <span>${s.name}</span>
+            <strong>${Math.round(s.got * 2) / 2} / ${s.max}</strong>
+          </div>
+        `).join('')}
+      </div>
+      ${wrongCardIds.length > 0 ? `
+        <div class="report-actions">
+          <button type="button" class="btn secondary sm" id="mockSyncWrongBtn" ${mockSession.wrongSynced ? 'disabled' : ''}>
+            ${mockSession.wrongSynced ? `✓ 已将 ${wrongCardIds.length} 道错题加入错题本` : `📥 将本次 ${wrongCardIds.length} 道错题加入错题本`}
+          </button>
+        </div>
+      ` : ''}
+    `;
+
+    const syncBtn = $('mockSyncWrongBtn');
+    if (syncBtn && !mockSession.wrongSynced) {
+      syncBtn.addEventListener('click', () => {
+        for (const cid of wrongCardIds) {
+          const p = getCardProg(cid);
+          state.progress[cid] = {
+            mastered: false,
+            wrong: true,
+            reviews: (p.reviews || 0) + 1,
+            lastAt: Date.now(),
+          };
+        }
+        saveState();
+        mockSession.wrongSynced = true;
+        saveMockSession();
+        syncBtn.disabled = true;
+        syncBtn.textContent = `✓ 已将 ${wrongCardIds.length} 道错题加入错题本`;
+        showToast(`已将 ${wrongCardIds.length} 道错题同步到错题本`, 2200);
+      });
+    }
+  }
+
   function renderMockLobby() {
     if (mockSession) {
       $('mockLobby').hidden = true;
       $('mockRunner').hidden = false;
+      $('mockPaperTitle').textContent = mockSession.shortTitle || mockSession.title;
+      $('submitMockBtn').textContent = mockSession.submitted ? '已交卷' : '交卷估分';
+      $('submitMockBtn').disabled = mockSession.submitted;
+      updateMockTimerBadge();
+      if (!mockSession.submitted) startMockTimer();
+      renderMockReportCard();
+      renderMockQuestion();
       return;
     }
     $('mockLobby').hidden = false;
@@ -1108,40 +1372,29 @@
     }
 
     const totalMax = questions.reduce((s, q) => s + q.maxScore, 0);
+    const shortTitle = paper ? paper.name.split('·')[0].trim() + '原卷' : '60分随机模考';
     mockSession = {
       title: paper ? paper.name : '26秋 60 分随机仿真模考',
+      shortTitle,
       questions,
       totalMax,
       answers: {},
       idx: 0,
       submitted: false,
       report: null,
-      remainSec: 120 * 60,
+      wrongSynced: false,
+      deadlineTs: Date.now() + 120 * 60 * 1000,
     };
+    saveMockSession();
 
-    if (mockTimerHandle) clearInterval(mockTimerHandle);
-    mockTimerHandle = setInterval(() => {
-      if (!mockSession || mockSession.submitted) return;
-      mockSession.remainSec = Math.max(0, mockSession.remainSec - 1);
-      const mm = String(Math.floor(mockSession.remainSec / 60)).padStart(2, '0');
-      const ss = String(mockSession.remainSec % 60).padStart(2, '0');
-      $('mockTimerBadge').textContent = `${mm}:${ss}`;
-      if (mockSession.remainSec === 0) {
-        clearInterval(mockTimerHandle);
-        mockTimerHandle = null;
-        showToast('⏰ 120 分钟考试时间到，已为你自动交卷估分！', 3200);
-        submitMockExam();
-      }
-    }, 1000);
-
-    $('mockPaperTitle').textContent = paper ? paper.name.split('·')[0].trim() + '原卷' : '60分随机模考';
-    $('mockTimerBadge').textContent = '120:00';
+    $('mockPaperTitle').textContent = shortTitle;
     $('submitMockBtn').textContent = '交卷估分';
     $('submitMockBtn').disabled = false;
     $('mockReportCard').hidden = true;
     $('mockLobby').hidden = true;
     $('mockRunner').hidden = false;
 
+    startMockTimer();
     renderMockQuestion();
   }
 
@@ -1162,7 +1415,7 @@
         const has = a instanceof Set ? a.size > 0 : typeof a === 'string' && a.trim().length > 0;
         if (has) b.classList.add('done');
       }
-      b.addEventListener('click', () => { mockSession.idx = i; renderMockQuestion(); });
+      b.addEventListener('click', () => { mockSession.idx = i; saveMockSession(); renderMockQuestion(); });
       strip.appendChild(b);
     });
   }
@@ -1263,17 +1516,23 @@
             mockSession.answers[i] = cur;
           }
           renderMockQuestion();
+          saveMockSession();
         });
       });
       const ta = $('mockTa');
       if (ta) {
-        ta.addEventListener('input', () => { mockSession.answers[i] = ta.value; renderMockStrip(); });
+        ta.addEventListener('input', () => {
+          mockSession.answers[i] = ta.value;
+          saveMockSession();
+          renderMockStrip();
+        });
       }
     }
   }
 
-  function submitMockExam() {
+  function submitMockExam(silent = false) {
     if (!mockSession || mockSession.submitted) return;
+    clearMockTimer();
     mockSession.submitted = true;
     const perQ = {};
     const bySec = {
@@ -1307,68 +1566,99 @@
     mockSession.report = { totalGot: Math.round(totalGot * 2) / 2, perQ, bySec };
     state.mockCount = (state.mockCount || 0) + 1;
     saveState();
+    saveMockSession();
 
     $('submitMockBtn').textContent = '已交卷';
     $('submitMockBtn').disabled = true;
-
-    const rc = $('mockReportCard');
-    rc.hidden = false;
-    rc.innerHTML = `
-      <div class="grade-bar" style="font-size:15.5px;">
-        <span>📊 ${escapeHtml(mockSession.title)} · 估分成绩单</span>
-        <span>${mockSession.report.totalGot} / ${mockSession.totalMax} 分</span>
-      </div>
-      <div class="report-grid">
-        ${Object.values(bySec).map((s) => `
-          <div class="report-cell">
-            <span>${s.name}</span>
-            <strong>${Math.round(s.got * 2) / 2} / ${s.max}</strong>
-          </div>
-        `).join('')}
-      </div>
-    `;
+    updateMockTimerBadge();
+    renderMockReportCard();
     mockSession.idx = 0;
     renderMockQuestion();
+    if (!silent) showToast(`已交卷！估分 ${mockSession.report.totalGot} / ${mockSession.totalMax} 分`, 2400);
   }
 
-  // ===== 全局搜题 =====
+  // ===== 全局搜题（覆盖题干、选项、答案及 90 张 3D 翻卡） =====
   function renderSearch() {
     const kw = $('searchInput').value.trim().toLowerCase();
     const dFilter = $('searchDeckSelect').value;
-    let list = getActiveCards();
-    if (dFilter !== 'all') list = list.filter((c) => c.deck === dFilter);
-    if (kw) {
-      list = list.filter((c) => {
+
+    const results = [];
+    if (dFilter === 'all' || dFilter === 'flashcard') {
+      for (const fc of getActiveFlashcards()) {
+        const blob = `${fc.id} ${fc.group} ${fc.tag || ''} ${fc.front || ''} ${fc.back || ''} ${fc.note || ''}`.toLowerCase();
+        if (!kw || blob.includes(kw)) {
+          results.push({ kind: 'flashcard', item: fc });
+        }
+      }
+    }
+    if (dFilter !== 'flashcard') {
+      let list = getActiveCards();
+      if (dFilter !== 'all') list = list.filter((c) => c.deck === dFilter);
+      for (const c of list) {
+        if (!kw) {
+          results.push({ kind: 'card', item: c });
+          continue;
+        }
+        const optBlob = Array.isArray(c.options)
+          ? c.options.map((o) => `${o.key} ${o.text}`).join(' ')
+          : '';
+        const stepBlob = Array.isArray(c.steps)
+          ? c.steps.map((s) => `${s.label} ${s.text}`).join(' ')
+          : '';
         const subBlob = Array.isArray(c.subQuestions)
           ? c.subQuestions.map((s) => `${s.question} ${s.answer}`).join(' ')
           : '';
         const ansBlob = c.answer && !Array.isArray(c.answer) && typeof c.answer === 'object'
           ? `${c.answer.core || ''} ${c.answer.points || ''} ${c.answer.apply || ''}`
           : '';
-        const blob = `${c.id} ${c.chapter} ${c.priorityTag || ''} ${c.question} ${c.verbatim || ''} ${c.material || ''} ${c.explanation || ''} ${ansBlob} ${subBlob}`.toLowerCase();
-        return blob.includes(kw);
-      });
+        const blob = `${c.id} ${c.chapter} ${c.priorityTag || ''} ${c.question} ${optBlob} ${stepBlob} ${c.verbatim || ''} ${c.material || ''} ${c.explanation || ''} ${ansBlob} ${subBlob}`.toLowerCase();
+        if (blob.includes(kw)) results.push({ kind: 'card', item: c });
+      }
     }
-    $('searchMeta').textContent = `共匹配 ${list.length} 题${list.length > 60 ? '（展示前 60 题，输入更细关键词可缩小）' : ''}`;
+
+    $('searchMeta').textContent = `共匹配 ${results.length} 条${results.length > 60 ? '（展示前 60 条，输入更细关键词可缩小）' : ''}`;
     const box = $('searchResults');
     box.innerHTML = '';
-    for (const c of list.slice(0, 60)) {
-      const p = getCardProg(c.id);
-      const badge = p.mastered ? '✓已会' : p.wrong ? '✕错题' : '未学';
+    for (const entry of results.slice(0, 60)) {
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'search-item';
-      btn.innerHTML = `
-        <div class="search-item-top">
-          <span>${escapeHtml(c.chapter)} · ${deckLabel(c.deck)}</span>
-          <span>#${c.id} · ${badge}</span>
-        </div>
-        <div class="search-item-q">${escapeHtml(c.question.slice(0, 90))}</div>
-      `;
-      btn.addEventListener('click', () => {
-        closeModal('searchModal');
-        enterDeck(c.deck, { chapter: 'all', wrongOnly: false, targetCard: c });
-      });
+      if (entry.kind === 'flashcard') {
+        const fc = entry.item;
+        const badge = state.flashMastered[fc.id] ? '✓已会' : '翻卡';
+        btn.innerHTML = `
+          <div class="search-item-top">
+            <span>🃏 3D 翻卡 · ${escapeHtml(fc.tag || fc.group)}</span>
+            <span>#${fc.id} · ${badge}</span>
+          </div>
+          <div class="search-item-q">${escapeHtml(fc.front.slice(0, 90))}</div>
+        `;
+        btn.addEventListener('click', () => {
+          closeModal('searchModal');
+          fcGroup = 'all';
+          fcUnmasteredOnly = false;
+          rebuildFlashQueue(false);
+          const pos = fcQueue.findIndex((x) => x.id === fc.id);
+          if (pos >= 0) fcIdx = pos;
+          fcFlipped = false;
+          switchView('flashcards');
+        });
+      } else {
+        const c = entry.item;
+        const p = getCardProg(c.id);
+        const badge = p.mastered ? '✓已会' : p.wrong ? '✕错题' : '未学';
+        btn.innerHTML = `
+          <div class="search-item-top">
+            <span>${escapeHtml(c.chapter)} · ${deckLabel(c.deck)}</span>
+            <span>#${c.id} · ${badge}</span>
+          </div>
+          <div class="search-item-q">${escapeHtml(c.question.slice(0, 90))}</div>
+        `;
+        btn.addEventListener('click', () => {
+          closeModal('searchModal');
+          enterDeck(c.deck, { chapter: 'all', wrongOnly: false, targetCard: c });
+        });
+      }
       box.appendChild(btn);
     }
   }
@@ -1391,12 +1681,19 @@
       try {
         const obj = JSON.parse(String(reader.result || '{}'));
         if (!obj.state || !obj.state.progress) throw new Error('格式无效');
-        state = { ...state, ...obj.state };
+        state = {
+          progress: obj.state.progress || {},
+          flashMastered: obj.state.flashMastered || {},
+          today: obj.state.today && obj.state.today.date ? obj.state.today : { date: todayStr(), count: 0 },
+          mockCount: Number(obj.state.mockCount || 0),
+        };
         if (obj.prefs) prefs = { ...prefs, ...obj.prefs };
         saveState();
         savePrefs();
+        rebuildFlashQueue(false);
         renderHome();
-        showToast('已恢复学习进度！');
+        if (activeView === 'flashcards') renderFlashcards();
+        showToast('已恢复学习与翻卡进度！');
       } catch (e) {
         showToast(`导入失败：${e.message}`, 2400);
       }
@@ -1448,14 +1745,23 @@
     });
 
     // 3D 翻卡闪卡页交互
-    $('fcScene').addEventListener('click', flipFlashcard);
+    $('fcScene').addEventListener('click', () => {
+      if (Date.now() < fcSuppressClickUntil) return;
+      flipFlashcard();
+    });
     $('fcScene').addEventListener('touchstart', (e) => {
       fcTouchStartX = e.touches?.[0]?.clientX || 0;
+      fcTouchStartY = e.touches?.[0]?.clientY || 0;
     }, { passive: true });
     $('fcScene').addEventListener('touchend', (e) => {
       const endX = e.changedTouches?.[0]?.clientX || 0;
+      const endY = e.changedTouches?.[0]?.clientY || 0;
       const dx = endX - fcTouchStartX;
-      if (Math.abs(dx) > 55) stepFlashcard(dx < 0 ? 1 : -1);
+      const dy = endY - fcTouchStartY;
+      if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.3) {
+        fcSuppressClickUntil = Date.now() + 350;
+        stepFlashcard(dx < 0 ? 1 : -1);
+      }
     }, { passive: true });
     $('fcPrevBtn').addEventListener('click', () => stepFlashcard(-1));
     $('fcNextBtn').addEventListener('click', () => stepFlashcard(1));
@@ -1472,6 +1778,7 @@
       renderFlashcards();
     });
     $('fcResetGroupBtn').addEventListener('click', () => {
+      if (!confirm('确定重置当前分组的翻卡记忆进度吗？')) return;
       for (const c of getGroupFlashcards(fcGroup)) delete state.flashMastered[c.id];
       saveState();
       rebuildFlashQueue(false);
@@ -1506,7 +1813,7 @@
         wrongOnly = !nextWrong;
         $('wrongOnlyToggle').checked = wrongOnly;
         updateStudyTopbar();
-        showToast(nextWrong ? '当前模块暂无待清错题' : '当前模块已全部标会');
+        showToast(emptyPoolMessage(currentMode, nextWrong), 2400);
       }
     });
 
@@ -1539,7 +1846,7 @@
       const raw = $('shortUserInput').value.trim();
       if (!raw) { showToast('请先输入作答内容', 1500); return; }
       const p = `题目（3分简答）：${currentCard.question}\n标准原话：${currentCard.verbatim}\n学生作答：${raw.slice(0, 300)}\n请给出预估得分(/3分)、缺失关键词与一句建议。`;
-      callAiGrade(p, $('shortGradeOut'));
+      callAiGrade(p, $('shortGradeOut'), $('shortAiBtn'));
     });
 
     // 辨析交互
@@ -1567,7 +1874,7 @@
       if (!raw) { showToast('请先输入辨析作答', 1500); return; }
       const std = (currentCard.steps || []).map((s) => `${s.label} ${s.text}`).join('\n').slice(0, 500);
       const p = `题目（3分辨析）：${currentCard.question}\n标准3步：\n${std}\n学生作答：${raw.slice(0, 400)}\n请按①定性1分②拆关系1分③统筹1分打分并给一句改进建议。`;
-      callAiGrade(p, $('anaGradeOut'));
+      callAiGrade(p, $('anaGradeOut'), $('anaAiGradeBtn'));
     });
     $('judgeTrueBtn').addEventListener('click', () => handleJudge('true'));
     $('judgeFalseBtn').addEventListener('click', () => handleJudge('false'));
@@ -1601,7 +1908,7 @@
       if (!raw) { showToast('请先输入作答内容', 1500); return; }
       const std = `${currentCard.answer.core}\n${currentCard.answer.points}`.slice(0, 520);
       const p = `题目（5分论述）：${currentCard.question}\n参考答案：\n${std}\n学生作答：${raw.slice(0, 480)}\n请给出预估得分(/5分)、逐条采分点核对及一句提分建议。`;
-      callAiGrade(p, $('essayGradeOut'));
+      callAiGrade(p, $('essayGradeOut'), $('essayAiGradeBtn'));
     });
 
     // 材料双问合并判分
@@ -1632,7 +1939,7 @@
       const q1 = currentCard.subQuestions[0];
       const q2 = currentCard.subQuestions[1];
       const p = `材料节选：${currentCard.material.slice(0, 180)}\n第1问(${q1.maxScore}分)：${q1.question}\n参考：${q1.answer.slice(0, 220)}\n学生第1问答：${a1.slice(0, 260)}\n\n第2问(${q2.maxScore}分)：${q2.question}\n参考：${q2.answer.slice(0, 220)}\n学生第2问答：${a2.slice(0, 260)}\n请分别给出第1问、第2问预估分与总分(/15分)及一句提分建议。`;
-      callAiGrade(p, $('matCombinedGradeOut'));
+      callAiGrade(p, $('matCombinedGradeOut'), $('matAiAllBtn'));
     });
 
     // 底部掌握度打卡（严格限定 #ratingBar 内，避免误绑到翻卡页的 .rate-btn！）
@@ -1650,8 +1957,9 @@
     // 模考控制
     $('exitMockBtn').addEventListener('click', () => {
       if (mockSession && !mockSession.submitted && !confirm('确定结束当前模考并返回选卷页吗？')) return;
-      if (mockTimerHandle) { clearInterval(mockTimerHandle); mockTimerHandle = null; }
+      clearMockTimer();
       mockSession = null;
+      saveMockSession();
       renderMockLobby();
     });
     $('submitMockBtn').addEventListener('click', () => {
@@ -1660,11 +1968,13 @@
     $('mockPrevBtn').addEventListener('click', () => {
       if (!mockSession || mockSession.idx <= 0) return;
       mockSession.idx--;
+      saveMockSession();
       renderMockQuestion();
     });
     $('mockNextBtn').addEventListener('click', () => {
       if (!mockSession || mockSession.idx >= mockSession.questions.length - 1) return;
       mockSession.idx++;
+      saveMockSession();
       renderMockQuestion();
     });
 
@@ -1694,18 +2004,28 @@
       openModal('aiModal');
     });
     $('aiSaveBtn').addEventListener('click', () => {
+      const ep = $('aiEndpointInput').value.trim() || DEFAULT_AI_ENDPOINT;
       aiConfig = {
-        endpoint: $('aiEndpointInput').value.trim(),
+        endpoint: ep,
         token: $('aiTokenInput').value.trim(),
         model: $('aiModelInput').value.trim(),
       };
+      $('aiEndpointInput').value = ep;
       saveAi();
       closeModal('aiModal');
       showToast('已保存 AI 阅卷配置');
     });
+    $('aiResetBtn').addEventListener('click', () => {
+      aiConfig = { endpoint: DEFAULT_AI_ENDPOINT, token: '', model: '' };
+      $('aiEndpointInput').value = DEFAULT_AI_ENDPOINT;
+      $('aiTokenInput').value = '';
+      $('aiModelInput').value = '';
+      saveAi();
+      $('aiTestStatus').textContent = '已恢复默认网关地址';
+      showToast('已恢复默认 AI 网关');
+    });
     $('aiTestBtn').addEventListener('click', async () => {
-      const ep = $('aiEndpointInput').value.trim();
-      if (!ep) { $('aiTestStatus').textContent = '请先输入转发 URL'; return; }
+      const ep = $('aiEndpointInput').value.trim() || DEFAULT_AI_ENDPOINT;
       $('aiTestStatus').textContent = '检测中...';
       try {
         const healthUrl = ep.replace(/\/api\/grade\/?$/, '/healthz');
@@ -1721,6 +2041,7 @@
   function init() {
     updateCountdown();
     setInterval(updateCountdown, 60000);
+    restoreMockSession();
     bindEvents();
     renderHome();
     if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {

@@ -129,7 +129,7 @@ html, body {
   margin-bottom: 12px;
 }
 
-/* Hero 68分仪表盘 */
+/* Hero 全书复习进度仪表盘 */
 .hero-card {
   background: linear-gradient(135deg, #0d5b49 0%, #137861 100%);
   color: #fff;
@@ -460,7 +460,7 @@ html, body {
 .fc-status-left, .fc-status-right {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   flex-wrap: nowrap;
   min-width: 0;
 }
@@ -491,18 +491,19 @@ html, body {
   user-select: none;
 }
 .fc-mini-btn {
-  width: 28px;
-  height: 28px;
-  border-radius: 8px;
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
   border: 1px solid var(--border);
   background: var(--surface);
   color: var(--text);
-  font-size: 13px;
+  font-size: 14px;
   display: grid;
   place-items: center;
   cursor: pointer;
   flex-shrink: 0;
 }
+#fcResetGroupBtn { margin-left: 4px; }
 .fc-mini-btn:hover { background: var(--surface-soft); }
 .fc-thin-prog { margin-bottom: 8px; }
 
@@ -558,13 +559,24 @@ html, body {
   flex-wrap: wrap;
 }
 
-.fc-front-body, .fc-back-body {
+.fc-front-body {
   flex: 1;
   display: flex;
   flex-direction: column;
   justify-content: center;
   padding: 18px 4px;
 }
+.fc-back-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 14px 4px;
+  max-height: 46dvh;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.fc-back-body > :first-child { margin-top: auto; }
+.fc-back-body > :last-child { margin-bottom: auto; }
 
 .fc-question {
   font-size: 20px;
@@ -700,6 +712,9 @@ html, body {
 .ch-badge { background: var(--bg); color: var(--muted); }
 .prio-badge { background: var(--accent-soft); color: var(--accent); }
 .trap-badge { background: var(--danger-soft); color: var(--danger); }
+.state-badge { background: var(--bg); color: var(--muted); }
+.state-badge.ok { background: var(--ok-soft); color: var(--ok); }
+.state-badge.bad { background: var(--danger-soft); color: var(--danger); }
 .q-id-tag { margin-left: auto; font-size: 11.5px; color: var(--muted); font-family: monospace; }
 
 .q-title {
@@ -1013,7 +1028,7 @@ html, body {
 .r-mid { background: var(--accent-soft); color: var(--accent); border-color: #eed0ae; }
 .r-ok { background: var(--ok-soft); color: var(--ok); border-color: #b5e0c8; }
 
-/* ==================== View 4: 68分模考 ==================== */
+/* ==================== View 4: 60分模考 ==================== */
 .paper-list { display: grid; gap: 10px; margin-top: 12px; }
 .paper-btn {
   text-align: left;
@@ -1088,6 +1103,14 @@ html, body {
   font-size: 12px;
 }
 .report-cell strong { display: block; font-size: 16px; color: var(--primary-dark); margin-top: 2px; }
+
+.report-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 10px;
+  flex-wrap: wrap;
+}
 
 /* ==================== Modals & Toast ==================== */
 .modal-backdrop {
@@ -1206,6 +1229,16 @@ html, body {
   .tl-item { grid-template-columns: 1fr; }
   .report-grid { grid-template-columns: repeat(2, 1fr); }
   .seg-group { grid-template-columns: 1fr; }
+  .rating-bar {
+    position: sticky;
+    bottom: 0;
+    z-index: 30;
+    margin-bottom: 0;
+    padding: 9px 10px calc(9px + env(safe-area-inset-bottom));
+    box-shadow: 0 -4px 16px rgba(15, 40, 32, 0.08);
+    border-radius: 14px 14px 0 0;
+  }
+  .rating-left { display: none; }
   .rating-btns { justify-content: stretch; }
-  .rate-btn { flex: 1; }
+  .rate-btn { flex: 1; padding: 9px 6px; font-size: 12.5px; }
 }

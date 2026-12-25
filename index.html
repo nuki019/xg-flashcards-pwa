@@ -10,7 +10,7 @@
   <title>哈工大三区联考 26秋习概冲刺台 · 全书60分闭卷版</title>
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" type="image/svg+xml" href="./assets/icon.svg" />
-  <link rel="apple-touch-icon" href="./assets/icon.svg" />
+  <link rel="apple-touch-icon" sizes="192x192" href="./assets/icon-192.png" />
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
@@ -59,7 +59,7 @@
           <div class="score-bar-fill" id="estScoreBar"></div>
         </div>
         <div class="hero-subrow">
-          <span id="masteryText">刷题已会 0/357 · 翻卡已会 0/86（导论 + 第 1–17 章）</span>
+          <span id="masteryText">刷题已会 0/391 · 翻卡已会 0/90（导论 + 第 1–17 章）</span>
           <button type="button" class="link-btn" id="quickWrongStartBtn">只刷错题 →</button>
         </div>
       </section>
@@ -232,6 +232,7 @@
           <span class="badge ch-badge" id="qChapterBadge">导论</span>
           <span class="badge prio-badge" id="qPrioBadge">高频</span>
           <span class="badge trap-badge" id="qTrapBadge" hidden>关系割裂</span>
+          <span class="badge state-badge" id="qStateBadge" hidden></span>
           <span class="q-id-tag" id="qIdTag">#ID</span>
         </div>
 
@@ -417,7 +418,8 @@
       <div class="search-controls">
         <input type="search" id="searchInput" placeholder="输入关键词：新质生产力、2030、丁香人才周、两个确立..." />
         <select id="searchDeckSelect">
-          <option value="all">全部题型</option>
+          <option value="all">全部（含翻卡）</option>
+          <option value="flashcard">🃏 3D 翻卡(90张)</option>
           <option value="single">单选题</option>
           <option value="multi">多选题</option>
           <option value="short">简答题(3分)</option>
@@ -454,6 +456,7 @@
       <div class="modal-foot">
         <span class="ai-status" id="aiTestStatus"></span>
         <div class="modal-btns">
+          <button type="button" class="btn ghost sm" id="aiResetBtn">恢复默认</button>
           <button type="button" class="btn ghost" id="aiTestBtn">测试连通</button>
           <button type="button" class="btn primary" id="aiSaveBtn">保存配置</button>
         </div>

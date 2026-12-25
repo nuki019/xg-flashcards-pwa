@@ -52,7 +52,22 @@ for (const c of SHORT_ANSWER_CARDS) {
   pushCard({ ...c, deck: 'short', optional15to17: false });
 }
 
-// 2. 论述题专属卡组（5 分分条展开：剔除已拆入 short 专区的 6 道纯简答题，全书 36 题）
+// 2. 论述题专属卡组（5 分分条展开：剔除已拆入 short 专区的 6 道纯简答题，自动将 10 分制采分权重规整为严格 5 分制）
+function scaleRubricTo5(rubric) {
+  const sum = rubric.reduce((s, r) => s + Number(r.weight || 0), 0);
+  if (Math.abs(sum - 5) < 1e-6) return rubric;
+  const scaled = rubric.map((r) => ({
+    ...r,
+    weight: Math.max(0.5, Math.round((Number(r.weight || 0) * (5 / sum)) * 2) / 2),
+  }));
+  const curSum = scaled.reduce((s, r) => s + r.weight, 0);
+  const diff = Math.round((5 - curSum) * 2) / 2;
+  if (Math.abs(diff) >= 0.5 && scaled.length) {
+    scaled[scaled.length - 1].weight = Math.max(0.5, Math.round((scaled[scaled.length - 1].weight + diff) * 2) / 2);
+  }
+  return scaled;
+}
+
 const MOVED_TO_SHORT = new Set(['S001', 'S002', 'S004', 'S013', 'S029', 'S030']);
 for (const c of SUBJECTIVE_CARDS) {
   if (MOVED_TO_SHORT.has(c.id)) continue;
@@ -61,6 +76,7 @@ for (const c of SUBJECTIVE_CARDS) {
     id: c.id.replace(/^S/, 'E'),
     deck: 'essay',
     examWeight: 5,
+    rubric: scaleRubricTo5(c.rubric || []),
     optional15to17: false,
   });
 }
@@ -167,11 +183,29 @@ for (const item of pool.multis) {
   if (ok) multiByChCount[ch]++;
 }
 
-// 8. 严格 SSOT 数据质量断言
+// 8. 严格 SSOT 数据质量断言（含分值求和、无脏编号、无合并 E 项、无单字关键词）
+function assertRubricSum(rubric, expected, label) {
+  const sum = Math.round(rubric.reduce((s, r) => s + Number(r.weight || 0), 0) * 10) / 10;
+  if (Math.abs(sum - expected) > 1e-6) {
+    throw new Error(`Rubric weight sum=${sum} != ${expected} on ${label}`);
+  }
+  for (const r of rubric) {
+    for (const kw of (r.keywords || [])) {
+      if (String(kw).trim().length < 2) {
+        throw new Error(`Single-char keyword "${kw}" on ${label}`);
+      }
+    }
+  }
+}
+
 for (const c of allCards) {
   if (!c.question || c.question.length < 5) throw new Error(`Invalid question on ${c.id}`);
+  if (/^E\d+\.?\s*/.test(c.question)) throw new Error(`Dirty E-prefix in question on ${c.id}: ${c.question}`);
   if (c.deck === 'single' || c.deck === 'multi') {
     if (!Array.isArray(c.options) || c.options.length !== 4) throw new Error(`Bad options on ${c.id}`);
+    for (const o of c.options) {
+      if (/\sE\.?\s|\sE\.[^\s]/.test(o.text)) throw new Error(`Merged E-option in ${c.id} ${o.key}: ${o.text}`);
+    }
     if (!Array.isArray(c.answer) || !c.answer.length) throw new Error(`Bad answer on ${c.id}`);
     const optKeys = new Set(c.options.map((o) => o.key));
     for (const k of c.answer) {
@@ -181,6 +215,7 @@ for (const c of allCards) {
     if (c.deck === 'single' && c.answer.length !== 1) throw new Error(`Single with !=1 answer on ${c.id}`);
   } else if (c.deck === 'short') {
     if (!c.verbatim || !Array.isArray(c.rubric) || !c.rubric.length) throw new Error(`Bad short card ${c.id}`);
+    assertRubricSum(c.rubric, 3, c.id);
   } else if (c.deck === 'material') {
     if (!c.material || !Array.isArray(c.subQuestions) || c.subQuestions.length !== 2) {
       throw new Error(`Material card ${c.id} must have 2 subQuestions`);
@@ -191,6 +226,7 @@ for (const c of allCards) {
       if (!sq.question || !sq.answer || !Array.isArray(sq.rubric) || !sq.rubric.length) {
         throw new Error(`Incomplete subQuestion on ${c.id}`);
       }
+      assertRubricSum(sq.rubric, sq.maxScore, `${c.id}:${sq.label}`);
     }
   } else if (c.deck === 'analysis') {
     if (typeof c.isCorrect !== 'boolean') throw new Error(`Missing isCorrect on ${c.id}`);
@@ -198,9 +234,11 @@ for (const c of allCards) {
     if (!Array.isArray(c.reasonOptions) || c.reasonOptions.filter((o) => o.correct).length !== 1) {
       throw new Error(`Bad reasonOptions on ${c.id}`);
     }
+    assertRubricSum(c.rubric, 3, c.id);
   } else if (c.deck === 'essay') {
     if (!c.answer || !c.answer.core || !c.answer.points) throw new Error(`Incomplete essay ${c.id}`);
     if (!Array.isArray(c.rubric) || !c.rubric.length) throw new Error(`Missing rubric on ${c.id}`);
+    assertRubricSum(c.rubric, 5, c.id);
   } else {
     throw new Error(`Unknown deck "${c.deck}" on ${c.id}`);
   }

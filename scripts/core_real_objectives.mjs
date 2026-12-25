@@ -1113,15 +1113,15 @@ export const REAL_AND_CURATED_OBJECTIVES = [
     examWeight: 1,
     priorityTag: '17章高频多选',
     isMulti: true,
-    question: '新时代党的建设总要求强调，必须把党的（ ）摆在首位、作为统领，并统筹推进其他各项建设，包括（ ）。',
+    question: '关于新时代党的建设总要求，下列表述正确的是（ ）。',
     options: [
-      { key: 'A', text: '以党的政治建设为统领（首位）' },
+      { key: 'A', text: '以党的政治建设为统领' },
       { key: 'B', text: '思想建设是党的基础性建设' },
       { key: 'C', text: '把制度建设贯穿其中' },
       { key: 'D', text: '深入推进反腐败斗争' }
     ],
     answer: ['A', 'B', 'C', 'D'],
-    explanation: '新时代党的建设总要求（5+2 格局）：以政治建设为统领，思想建设为基础性建设，全面推进政治、思想、组织、作风、纪律建设，把制度建设贯穿其中，深入推进反腐败斗争。',
+    explanation: '新时代党的建设总要求（5+2 格局）：以政治建设为统领（摆在首位），思想建设为基础性建设，全面推进政治、思想、组织、作风、纪律建设，把制度建设贯穿其中，深入推进反腐败斗争。',
     source: '15-17章高频多选'
   },
   {
@@ -1467,5 +1467,61 @@ export const REAL_AND_CURATED_OBJECTIVES = [
     answer: ['A', 'C'],
     explanation: '助学金与偏远乡镇基本医疗服务直接体现发展成果惠及群众；产量提高与专利申请体现创新与效率，本身未直接说明成果分配。',
     source: '大直街青年2026备考宝典'
+  },
+
+  // ==================== 补齐第 14 章高频单选（3 题，消除 14 章单选空白） ====================
+  {
+    id: 'OR14S1',
+    deck: 'objective',
+    chapter: '第十四章 国防和军队建设',
+    examWeight: 1,
+    priorityTag: '14章高频单选',
+    isMulti: false,
+    question: '人民军队的建军之本、强军之魂是（ ）。',
+    options: [
+      { key: 'A', text: '党对人民军队的绝对领导' },
+      { key: 'B', text: '武器装备现代化' },
+      { key: 'C', text: '联合作战指挥体制' },
+      { key: 'D', text: '国防动员体系' }
+    ],
+    answer: ['A'],
+    explanation: '教材第十四章高频单选：党对人民军队的绝对领导是人民军队建军之本、强军之魂，听党指挥是强军目标的灵魂。',
+    source: '第14章核心补齐'
+  },
+  {
+    id: 'OR14S2',
+    deck: 'objective',
+    chapter: '第十四章 国防和军队建设',
+    examWeight: 1,
+    priorityTag: '14章高频单选',
+    isMulti: false,
+    question: '党在新时代的强军目标中，反映军队根本职能和军队建设根本指向的“核心”是（ ）。',
+    options: [
+      { key: 'A', text: '听党指挥' },
+      { key: 'B', text: '能打胜仗' },
+      { key: 'C', text: '作风优良' },
+      { key: 'D', text: '依法治军' }
+    ],
+    answer: ['B'],
+    explanation: '听党指挥是灵魂，能打胜仗是核心，作风优良是保证。',
+    source: '第14章核心补齐'
+  },
+  {
+    id: 'OR14S3',
+    deck: 'objective',
+    chapter: '第十四章 国防和军队建设',
+    examWeight: 1,
+    priorityTag: '14章高频单选',
+    isMulti: false,
+    question: '按照国防和军队现代化新“三步走”战略安排，到 2035 年的目标是（ ）。',
+    options: [
+      { key: 'A', text: '基本实现机械化' },
+      { key: 'B', text: '实现建军一百年奋斗目标' },
+      { key: 'C', text: '基本实现国防和军队现代化' },
+      { key: 'D', text: '全面建成世界一流军队' }
+    ],
+    answer: ['C'],
+    explanation: '2020 基本实现机械化/信息化重大进展 → 2027 建军一百年目标 → 2035 基本实现国防和军队现代化 → 本世纪中叶全面建成世界一流军队。',
+    source: '第14章核心补齐'
   }
 ];
