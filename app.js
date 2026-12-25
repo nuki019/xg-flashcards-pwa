@@ -245,11 +245,29 @@
     const target = new Date(DECK.examDate || '2026-12-31T08:30:00+08:00').getTime();
     const diff = target - Date.now();
     if (diff <= 0) {
-      $('countdownBadge').textContent = '12.31 考试日 · 沉着审题加油';
+      $('countdownBadge').textContent = '12.31 考试日';
       return;
     }
     const days = Math.ceil(diff / 86400000);
-    $('countdownBadge').textContent = `距 12.31 闭卷还有 ${days} 天`;
+    $('countdownBadge').textContent = `距 12.31 剩 ${days} 天`;
+  }
+
+  function shortChapterName(ch) {
+    const s = String(ch || '');
+    if (s.startsWith('导论')) return '导论';
+    const m = s.match(/^第([一二三四五六七八九十百]+)章/);
+    if (!m) return s.slice(0, 6);
+    const map = {
+      一: 1, 二: 2, 三: 3, 四: 4, 五: 5, 六: 6, 七: 7, 八: 8, 九: 9, 十: 10,
+      十一: 11, 十二: 12, 十三: 13, 十四: 14, 十五: 15, 十六: 16, 十七: 17,
+    };
+    return map[m[1]] ? `第${map[m[1]]}章` : m[0];
+  }
+
+  function autoResizeTextarea(ta) {
+    if (!ta) return;
+    ta.style.height = 'auto';
+    ta.style.height = `${Math.max(ta.scrollHeight, 118)}px`;
   }
 
   function calcDeckStats(deckId) {
@@ -323,7 +341,7 @@
       .sort((a, b) => chapterRank(a) - chapterRank(b));
     const sel = $('chapterFilter');
     const prev = sel.value || 'all';
-    sel.innerHTML = `<option value="all">全书章节（导论+1–17章 · ${getActiveCards().length}题）</option>` +
+    sel.innerHTML = `<option value="all">全书 1–17 章 (${getActiveCards().length}题)</option>` +
       chapters.map((ch) => `<option value="${escapeHtml(ch)}">${escapeHtml(ch)}</option>`).join('');
     sel.value = chapters.includes(prev) ? prev : 'all';
     currentChapter = sel.value;
@@ -339,16 +357,14 @@
     $('estScoreBar').style.width = `${Math.min(100, prog.pct)}%`;
     $('todayCountVal').textContent = String(state.today.count || 0);
     $('wrongCountVal').textContent = String(allSt.wrong);
-    $('masteryText').textContent = `刷题已会 ${allSt.mastered}/${allSt.total} · 翻卡已会 ${prog.fcMastered}/${prog.fcTotal}（导论 + 第 1–17 章）`;
+    $('masteryText').textContent = `刷题 ${allSt.mastered}/${allSt.total} · 翻卡 ${prog.fcMastered}/${prog.fcTotal}`;
 
     // 策略条
-    const prof = STRATEGY_PROFILES[prefs.strategy] || STRATEGY_PROFILES.balanced;
-    $('strategyDesc').textContent = prof.desc;
     $('strategyGroup').querySelectorAll('.seg-btn').forEach((b) => {
       b.classList.toggle('active', b.dataset.strategy === prefs.strategy);
     });
 
-    // 6 大真题模块卡片
+    // 6 大题型紧凑卡片（无多余说明文案）
     const grid = $('deckGrid');
     grid.innerHTML = '';
     for (const spec of DECK_SPECS) {
@@ -359,13 +375,12 @@
       tile.innerHTML = `
         <div class="tile-top">
           <span class="tile-name">${spec.order}</span>
-          <span class="tile-score">${spec.examPts}分 · ${spec.examSpec}</span>
+          <span class="tile-score">${spec.examPts}分</span>
         </div>
-        <div class="tile-desc">${spec.desc}</div>
         <div class="tile-bar"><div style="width:${st.pct}%"></div></div>
         <div class="tile-foot">
-          <span>已会 ${st.mastered}/${st.total} 题 (${st.pct}%)</span>
-          ${st.wrong > 0 ? `<span class="tile-wrong">错题 ${st.wrong}</span>` : `<span>${st.total} 题</span>`}
+          <span>${st.mastered}/${st.total}</span>
+          ${st.wrong > 0 ? `<span class="tile-wrong">错 ${st.wrong}</span>` : `<span>${st.pct}%</span>`}
         </div>
       `;
       tile.addEventListener('click', () => enterDeck(spec.id));
@@ -628,7 +643,7 @@
 
   function updateStudyTopbar() {
     const spec = DECK_SPECS.find((d) => d.id === currentMode);
-    $('studyDeckName').textContent = spec ? `${spec.order}（${spec.examPts}分）` : '智能冲刺';
+    $('studyDeckName').textContent = spec ? spec.order : '智能冲刺';
     const pool = getPool();
     $('studyPoolChip').textContent = `余 ${pool.length}`;
     const st = calcDeckStats(currentMode === 'smart' ? 'all' : currentMode);
@@ -771,23 +786,29 @@
 
     updateStudyTopbar();
 
-    // 顶部标签
+    // 顶部精简单行标签
     const typeNameMap = {
-      single: '单选题 · 1分',
-      multi: '多选题 · 1分',
-      short: '简答题 · 3分一句默写',
-      analysis: '辨析题 · 3分三句拆解',
-      essay: '论述题 · 5分分条展开',
-      material: '材料分析 · 15分双问',
+      single: '单选 1分',
+      multi: '多选 1分',
+      short: '简答 3分',
+      analysis: '辨析 3分',
+      essay: '论述 5分',
+      material: '材料 15分',
     };
     $('qTypeBadge').textContent = typeNameMap[card.deck] || card.deck;
-    $('qChapterBadge').textContent = card.chapter;
-    $('qPrioBadge').textContent = card.priorityTag || '高频';
+    $('qChapterBadge').textContent = shortChapterName(card.chapter);
+    const pTag = card.priorityTag || '';
+    if (pTag && pTag !== '高频') {
+      $('qPrioBadge').hidden = false;
+      $('qPrioBadge').textContent = pTag;
+    } else {
+      $('qPrioBadge').hidden = true;
+    }
     $('qIdTag').textContent = `#${card.id}`;
 
     if (card.deck === 'analysis' && card.trapType) {
       $('qTrapBadge').hidden = false;
-      $('qTrapBadge').textContent = `⚠️ ${card.trapType}`;
+      $('qTrapBadge').textContent = card.trapType;
     } else {
       $('qTrapBadge').hidden = true;
     }
@@ -801,10 +822,14 @@
       $('studyMaterialBox').hidden = true;
     }
 
-    // 题干（材料题主标题简洁展示，具体两问放下方双卡）
-    $('qTitle').textContent = card.deck === 'material'
-      ? `【${card.priorityTag || '材料分析'}】结合上方材料，完成以下两问（共 15 分）：`
-      : card.question;
+    // 题干（材料题直接由下方分问 Tab 展示，隐藏冗余占位标题）
+    if (card.deck === 'material') {
+      $('qTitle').hidden = true;
+      $('qTitle').textContent = '';
+    } else {
+      $('qTitle').hidden = false;
+      $('qTitle').textContent = card.question;
+    }
 
     $('cardSourceFoot').textContent = card.source ? `来源：${card.source}` : '';
 
@@ -891,17 +916,27 @@
     }
   }
 
-  // --- 形态 B：3 分简答「极简原话挖空默写」 ---
+  // --- 形态 B：3 分简答（作答优先，原文/挖空按需展开） ---
   function renderShortMode(card) {
     $('modeShort').hidden = false;
     shortClozeActive = true;
-    $('shortUserInput').value = '';
+    const ta = $('shortUserInput');
+    ta.value = '';
+    ta.style.height = '';
     $('shortGradeOut').hidden = true;
-    $('shortTip').textContent = card.tip ? `💡 ${card.tip}` : '';
-    renderShortVerbatim(card);
+    $('shortRefWrap').hidden = true;
+    $('shortToggleClozeBtn').textContent = '👁 答案/挖空';
+    if (card.tip) {
+      $('shortTip').hidden = false;
+      $('shortTip').textContent = `💡 ${card.tip}`;
+    } else {
+      $('shortTip').hidden = true;
+    }
+    $('shortVerbatimBox').innerHTML = renderInlineCloze(card.verbatim, shortClozeActive);
   }
 
   function renderShortVerbatim(card) {
+    $('shortRefWrap').hidden = false;
     $('shortToggleClozeBtn').textContent = shortClozeActive ? '👁 显示全文' : '🕳️ 重新挖空';
     $('shortVerbatimBox').innerHTML = renderInlineCloze(card.verbatim, shortClozeActive);
   }
@@ -909,7 +944,9 @@
   // --- 形态 C：3 分辨析「三句拆解 + 可选速刷判对错」 ---
   function renderAnalysisMode(card) {
     $('modeAnalysis').hidden = false;
-    $('anaUserInput').value = '';
+    const ta = $('anaUserInput');
+    ta.value = '';
+    ta.style.height = '';
     $('anaGradeOut').hidden = true;
     $('anaStepsBox').hidden = true;
     $('anaFastModeToggle').checked = Boolean(prefs.anaFastMode);
@@ -991,16 +1028,18 @@
     });
   }
 
-  // --- 形态 D：5 分论述「分条展开」 ---
+  // --- 形态 D：5 分论述「大作答区 + 口诀收进答案」 ---
   function renderEssayMode(card) {
     $('modeEssay').hidden = false;
-    $('essayUserInput').value = '';
+    const ta = $('essayUserInput');
+    ta.value = '';
+    ta.style.height = '';
     $('essayGradeOut').hidden = true;
     $('essayAnswerBox').hidden = true;
 
     if (card.mnemonic) {
       $('essayMnemonic').hidden = false;
-      $('essayMnemonic').textContent = `💡 记忆口诀：${card.mnemonic}`;
+      $('essayMnemonic').textContent = `💡 口诀：${card.mnemonic}`;
     } else {
       $('essayMnemonic').hidden = true;
     }
@@ -1011,7 +1050,7 @@
   function renderEssayAnswerBody(card) {
     const cloze = Boolean(prefs.essayCloze);
     $('essayClozeBtn').classList.toggle('active', cloze);
-    $('essayClozeBtn').textContent = cloze ? '🕳️ 挖空中' : '🕳️ 挖空背诵';
+    $('essayClozeBtn').textContent = cloze ? '🕳️ 挖空中' : '🕳️ 挖空';
     $('essayAnsCore').innerHTML = renderRichText(card.answer.core, cloze);
     $('essayAnsPoints').innerHTML = renderRichText(card.answer.points, cloze);
     $('essayAnsApply').innerHTML = renderRichText(card.answer.apply, cloze);
@@ -1020,51 +1059,64 @@
       .join('');
   }
 
-  // --- 形态 E：15 分材料分析「双问独立拆分」 ---
+  // --- 形态 E：15 分材料分析「双问 Tab 聚焦切换，独享大作答区」 ---
+  let activeMatSubIdx = 0;
+
   function renderMaterialMode(card) {
     $('modeMaterial').hidden = false;
     $('matCombinedGradeOut').hidden = true;
+    activeMatSubIdx = 0;
+
+    const tabsEl = $('matSubTabs');
     const container = $('materialSubList');
+    tabsEl.innerHTML = '';
     container.innerHTML = '';
 
-    (card.subQuestions || []).forEach((sq, idx) => {
+    const sqs = card.subQuestions || [];
+    sqs.forEach((sq, idx) => {
+      const tab = document.createElement('button');
+      tab.type = 'button';
+      tab.className = `mat-sub-tab${idx === 0 ? ' active' : ''}`;
+      tab.dataset.idx = String(idx);
+      tab.textContent = `${sq.label} · ${sq.maxScore}分`;
+      tab.addEventListener('click', () => switchMaterialSubTab(idx));
+      tabsEl.appendChild(tab);
+
       const box = document.createElement('div');
       box.className = 'sub-q-card';
+      box.dataset.idx = String(idx);
+      box.hidden = idx !== 0;
       box.innerHTML = `
-        <div class="sub-q-head">
-          <div>
-            <span class="sub-q-badge">${escapeHtml(sq.label)} · ${sq.maxScore}分</span>
-            <span class="sub-q-tag">${escapeHtml(sq.tag || '')}</span>
-          </div>
-          ${sq.youthHint ? `<button type="button" class="chip-btn sm youth-peek-btn">🎓 青年/工大金句</button>` : ''}
-        </div>
         <div class="sub-q-prompt">${escapeHtml(sq.question)}</div>
-        <textarea class="sub-q-input" id="matSubInput_${idx}" rows="3" placeholder="作答${escapeHtml(sq.label)}（${sq.maxScore}分）要点..."></textarea>
-        <div class="action-row">
-          <button type="button" class="btn ghost sm sub-reveal-btn" data-idx="${idx}">展开本问答案</button>
-          <button type="button" class="btn secondary sm sub-grade-btn" data-idx="${idx}">⚡ 秒判本问 (${sq.maxScore}分)</button>
+        <textarea class="sub-q-input" id="matSubInput_${idx}" rows="6" placeholder="输入${escapeHtml(sq.label)}核心要点..."></textarea>
+        <div class="action-row grid2">
+          <button type="button" class="btn ghost sm sub-reveal-btn" data-idx="${idx}">展开答案</button>
+          <button type="button" class="btn primary sm sub-grade-btn" data-idx="${idx}">⚡ 秒判本问 (${sq.maxScore}分)</button>
         </div>
         <div id="matSubGrade_${idx}" class="grade-out" hidden></div>
         <div id="matSubAns_${idx}" class="sub-q-ans" hidden>
           ${renderRichText(sq.answer, false)}
           <div class="rubric-box" style="margin-top:8px;">
-            <div class="rubric-title">本问采分点（${sq.maxScore}分）</div>
+            <div class="rubric-title">采分点（${sq.maxScore}分）</div>
             <ul>${sq.rubric.map((r) => `<li><strong>[${r.weight}分]</strong> ${escapeHtml(r.point)}</li>`).join('')}</ul>
           </div>
         </div>
       `;
       container.appendChild(box);
+
+      const ta = box.querySelector(`#matSubInput_${idx}`);
+      ta.addEventListener('input', () => {
+        autoResizeTextarea(ta);
+        tab.classList.toggle('filled', ta.value.trim().length > 0);
+      });
     });
 
-    container.querySelectorAll('.youth-peek-btn').forEach((b) => {
-      b.addEventListener('click', () => openModal('youthModal'));
-    });
     container.querySelectorAll('.sub-reveal-btn').forEach((b) => {
       b.addEventListener('click', () => {
         const i = Number(b.dataset.idx);
         const ans = $(`matSubAns_${i}`);
         ans.hidden = !ans.hidden;
-        b.textContent = ans.hidden ? '展开本问答案' : '收起本问答案';
+        b.textContent = ans.hidden ? '展开答案' : '收起答案';
       });
     });
     container.querySelectorAll('.sub-grade-btn').forEach((b) => {
@@ -1080,6 +1132,16 @@
         $(`matSubAns_${i}`).hidden = false;
         recordOutcome(card.id, { isWrong: res.ratio < 0.6 });
       });
+    });
+  }
+
+  function switchMaterialSubTab(idx) {
+    activeMatSubIdx = idx;
+    $('matSubTabs').querySelectorAll('.mat-sub-tab').forEach((t) => {
+      t.classList.toggle('active', Number(t.dataset.idx) === idx);
+    });
+    $('materialSubList').querySelectorAll('.sub-q-card').forEach((c) => {
+      c.hidden = Number(c.dataset.idx) !== idx;
     });
   }
 
@@ -1719,8 +1781,16 @@
     });
     $('smartStartBtn').addEventListener('click', () => enterDeck('smart'));
     $('quickWrongStartBtn').addEventListener('click', () => enterDeck('smart', { wrongOnly: true }));
-    $('goFlashcardsBtn').addEventListener('click', () => switchView('flashcards'));
-    $('goMockPickerBtn').addEventListener('click', () => switchView('mock'));
+    $('openSettingsBtn').addEventListener('click', () => {
+      $('autoNextToggle').checked = Boolean(prefs.autoNextOnCorrect);
+      openModal('settingsModal');
+    });
+    $('matYouthBtn').addEventListener('click', () => openModal('youthModal'));
+
+    // 主观题输入框自动随内容增高
+    ['shortUserInput', 'anaUserInput', 'essayUserInput'].forEach((id) => {
+      $(id).addEventListener('input', (e) => autoResizeTextarea(e.target));
+    });
 
     // 筛选与开关
     $('chapterFilter').addEventListener('change', (e) => { currentChapter = e.target.value; });
@@ -1820,11 +1890,16 @@
     // 多选提交
     $('submitMultiBtn').addEventListener('click', () => currentCard && submitChoice(currentCard));
 
-    // 简答交互
+    // 简答交互（首次点开显示挖空，再点切换全文/挖空）
     $('shortToggleClozeBtn').addEventListener('click', () => {
       if (!currentCard) return;
-      shortClozeActive = !shortClozeActive;
-      renderShortVerbatim(currentCard);
+      if ($('shortRefWrap').hidden) {
+        shortClozeActive = true;
+        renderShortVerbatim(currentCard);
+      } else {
+        shortClozeActive = !shortClozeActive;
+        renderShortVerbatim(currentCard);
+      }
     });
     $('shortVerbatimBox').addEventListener('click', (e) => {
       const b = e.target.closest('.cloze-blank');

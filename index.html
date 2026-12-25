@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="习概冲刺" />
-  <title>哈工大三区联考 26秋习概冲刺台 · 全书60分闭卷版</title>
+  <title>哈工大 26秋习概冲刺台 · 60分闭卷</title>
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" type="image/svg+xml" href="./assets/icon.svg" />
   <link rel="apple-touch-icon" sizes="192x192" href="./assets/icon-192.png" />
@@ -20,8 +20,8 @@
       <div class="brand-wrap" id="brandHomeBtn" role="button" tabindex="0">
         <span class="brand-dot">习</span>
         <div class="brand-text">
-          <div class="brand-title">哈工大三区联考 26秋习概</div>
-          <div class="brand-sub" id="countdownBadge">距离 12.31 闭卷 · 计算中</div>
+          <div class="brand-title">习概 26秋</div>
+          <div class="brand-sub" id="countdownBadge">距 12.31 计算中</div>
         </div>
       </div>
 
@@ -33,122 +33,63 @@
       </nav>
 
       <div class="top-actions">
-        <button type="button" class="icon-btn" id="openSearchBtn" title="全局搜题 / 直达卡片" aria-label="全局搜题">🔍</button>
-        <button type="button" class="icon-btn" id="openAiBtn" title="AI 阅卷服务配置" aria-label="AI 阅卷设置">🤖</button>
+        <button type="button" class="icon-btn" id="openSearchBtn" title="搜题 / 翻卡" aria-label="全局搜题">🔍</button>
+        <button type="button" class="icon-btn" id="openAiBtn" title="AI 阅卷配置" aria-label="AI 阅卷设置">🤖</button>
+        <button type="button" class="icon-btn" id="openSettingsBtn" title="设置与进度备份" aria-label="设置与进度">⚙️</button>
       </div>
     </header>
 
-    <!-- ==================== 视图 1：试卷总览（60分真题地图） ==================== -->
+    <!-- ==================== 视图 1：一屏零滚动试卷总览 ==================== -->
     <main id="view-home" class="view active">
-      <!-- 全书总复习进度仪表盘 -->
+      <!-- 紧凑进度 Hero 卡 -->
       <section class="hero-card">
         <div class="hero-top">
-          <div>
-            <div class="hero-kicker">一校三区联考（本部·威海·深圳）· 整本书导论+1–17章 · 期末闭卷 60 分</div>
-            <div class="hero-score-row">
-              <span class="hero-score-num" id="estScoreVal">0.0%</span>
-              <span class="hero-score-unit">全书复习进度</span>
-            </div>
+          <div class="hero-score-row">
+            <span class="hero-score-num" id="estScoreVal">0.0%</span>
+            <span class="hero-score-unit">全书复习进度</span>
           </div>
           <div class="hero-pills">
-            <span class="stat-pill">今日已刷 <strong id="todayCountVal">0</strong></span>
-            <span class="stat-pill warn">待清错题 <strong id="wrongCountVal">0</strong></span>
+            <span class="stat-pill">今 <strong id="todayCountVal">0</strong></span>
+            <button type="button" class="stat-pill warn clickable-pill" id="quickWrongStartBtn" title="直接只刷错题">错 <strong id="wrongCountVal">0</strong></button>
           </div>
         </div>
         <div class="score-bar-track" aria-label="全书复习进度">
           <div class="score-bar-fill" id="estScoreBar"></div>
         </div>
         <div class="hero-subrow">
-          <span id="masteryText">刷题已会 0/391 · 翻卡已会 0/90（导论 + 第 1–17 章）</span>
-          <button type="button" class="link-btn" id="quickWrongStartBtn">只刷错题 →</button>
+          <span id="masteryText">刷题 0/391 · 翻卡 0/90</span>
+          <button type="button" class="btn hero-start-btn" id="smartStartBtn">▶ 智能开刷</button>
         </div>
       </section>
 
-      <!-- 3 档快捷冲刺策略（替代原 6 项手动权重滑块） -->
-      <section class="card strategy-bar">
-        <div class="strategy-head">
-          <div>
-            <div class="sec-title">智能开刷策略</div>
-            <div class="sec-desc" id="strategyDesc">按三区联考整本书 60 分闭卷权重均衡抽题，错题 3 步后自动回流</div>
-          </div>
-          <button type="button" class="btn primary" id="smartStartBtn">▶ 智能开刷</button>
-        </div>
-        <div class="seg-group" id="strategyGroup" role="radiogroup" aria-label="冲刺策略">
-          <button type="button" class="seg-btn active" data-strategy="balanced">⚖️ 均衡冲刺</button>
-          <button type="button" class="seg-btn" data-strategy="quick_score">⚡ 狂攻多选+简答</button>
-          <button type="button" class="seg-btn" data-strategy="big_q">✍️ 主攻论述+材料</button>
-        </div>
-      </section>
+      <!-- 单行 3 档冲刺策略胶囊 -->
+      <div class="seg-group home-strategy" id="strategyGroup" role="radiogroup" aria-label="冲刺策略">
+        <button type="button" class="seg-btn active" data-strategy="balanced">⚖️ 均衡</button>
+        <button type="button" class="seg-btn" data-strategy="quick_score">⚡ 多选简答</button>
+        <button type="button" class="seg-btn" data-strategy="big_q">✍️ 论述材料</button>
+      </div>
 
-      <!-- 6 大本部真题模块矩阵 -->
+      <!-- 6 大题型 2×3 紧凑网格（无说明小字） -->
       <section class="section-block">
-        <div class="section-hdr">
-          <h2 class="sec-title">按 60 分闭卷 6 大题型专项突破</h2>
-          <span class="sec-hint">点击任意题型直接开刷</span>
-        </div>
         <div class="deck-grid" id="deckGrid"></div>
       </section>
 
-      <!-- 快捷直达：正反面翻卡闪卡 + 3套原卷模考 -->
-      <section class="quick-banner-row">
-        <button type="button" class="banner-btn teal" id="goFlashcardsBtn">
-          <div class="banner-icon">🃏</div>
-          <div class="banner-body">
-            <strong>正反面翻卡速背（90 张全书卡）</strong>
-            <span>之最速配 · 成组防串台 · 2030/2060 · 1–17章全书核心</span>
-          </div>
-          <span class="banner-arrow">→</span>
-        </button>
-        <button type="button" class="banner-btn amber" id="goMockPickerBtn">
-          <div class="banner-icon">🎯</div>
-          <div class="banner-body">
-            <strong>3 套历年原卷 + 全书随机模考</strong>
-            <span>26春 / 25秋 / 25春原卷 + 1–17章整本书 60 分随机仿真</span>
-          </div>
-          <span class="banner-arrow">→</span>
-        </button>
-      </section>
-
-      <!-- 精简筛选、范围与数据管理 -->
-      <section class="card controls-card">
-        <div class="ctrl-row">
-          <label class="ctrl-field">
-            <span>按章筛选</span>
-            <select id="chapterFilter"></select>
-          </label>
-          <label class="ctrl-toggle">
-            <input type="checkbox" id="wrongOnlyToggle" />
-            <span>仅刷错题</span>
-          </label>
-          <label class="ctrl-toggle">
-            <input type="checkbox" id="autoNextToggle" />
-            <span>单选答对秒切</span>
-          </label>
-        </div>
-
-        <div class="divider-line"></div>
-
-        <div class="ctrl-row scope-row">
-          <span class="scope-pill">📚 <strong>三区联考范围已同步为整本书</strong>：导论 + 第 1–17 章全覆盖（含一国两制、大国外交、全面从严治党与新质生产力）</span>
-        </div>
-
-        <div class="ctrl-footer">
-          <button type="button" class="btn ghost sm" id="exportBtn">📤 导出进度</button>
-          <button type="button" class="btn ghost sm" id="importBtn">📥 导入进度</button>
-          <input type="file" id="importFileInput" accept="application/json,.json" hidden />
-          <button type="button" class="btn ghost sm danger-txt" id="resetProgressBtn">🗑️ 清空记录</button>
-        </div>
+      <!-- 单行按章筛选与错题开关 -->
+      <section class="home-filter-bar">
+        <select id="chapterFilter" aria-label="按章筛选"></select>
+        <label class="ctrl-toggle compact">
+          <input type="checkbox" id="wrongOnlyToggle" />
+          <span>仅错题</span>
+        </label>
       </section>
     </main>
 
     <!-- ==================== 视图 2：一级核心页「🃏 正反面翻卡闪卡」 ==================== -->
     <main id="view-flashcards" class="view">
-      <!-- 单行横向可滑分类栏 -->
       <div class="fc-topbar">
         <div class="conf-tabs fc-tabs-row" id="fcGroupTabs"></div>
       </div>
 
-      <!-- 单行极简进度与工具栏 -->
       <div class="fc-status-bar">
         <div class="fc-status-left">
           <span class="fc-counter" id="fcCounter">1/90</span>
@@ -166,26 +107,23 @@
 
       <div class="thin-progress fc-thin-prog"><div id="fcProgressBar"></div></div>
 
-      <!-- 3D 正反面翻转闪卡舞台（高屏占比） -->
       <section class="fc-scene" id="fcScene" tabindex="0" aria-label="点击翻转闪卡">
         <div class="fc-card" id="fcCard">
-          <!-- 正面：出题眼 -->
           <div class="fc-face fc-front">
             <div class="fc-face-head">
-              <span class="badge type-badge" id="fcFrontGroup">🎯 之最速配</span>
+              <span class="badge type-badge" id="fcFrontGroup">之最速配</span>
               <span class="badge prio-badge" id="fcFrontTag">高频</span>
               <span class="q-id-tag" id="fcFrontId">#FC01</span>
             </div>
             <div class="fc-front-body">
               <div class="fc-question" id="fcFrontText">加载中...</div>
             </div>
-            <div class="fc-face-foot">👆 点击卡片或按空格翻面</div>
+            <div class="fc-face-foot">点击翻面</div>
           </div>
 
-          <!-- 背面：标准答案 + 避坑提醒 -->
           <div class="fc-face fc-back">
             <div class="fc-face-head">
-              <span class="badge type-badge">✓ 参考答案</span>
+              <span class="badge type-badge">参考答案</span>
               <span class="badge ch-badge" id="fcBackTag">高频</span>
               <span class="q-id-tag" id="fcBackId">#FC01</span>
             </div>
@@ -193,24 +131,22 @@
               <div class="fc-answer" id="fcBackText"></div>
               <div class="fc-note" id="fcBackNote" hidden></div>
             </div>
-            <div class="fc-face-foot">点击翻回正面 · 左右滑切卡</div>
+            <div class="fc-face-foot">点击翻回 · 左右滑切卡</div>
           </div>
         </div>
       </section>
 
-      <!-- 单行底部翻卡控制条（点卡片即可翻面，省出一整行空间） -->
       <div class="fc-actions">
         <button type="button" class="btn ghost fc-nav-btn" id="fcPrevBtn" aria-label="上一张">‹</button>
         <button type="button" class="rate-btn r-bad" id="fcForgotBtn">✕ 没记住</button>
         <button type="button" class="rate-btn r-ok" id="fcKnowBtn">✓ 已记住</button>
         <button type="button" class="btn ghost fc-nav-btn" id="fcNextBtn" aria-label="下一张">›</button>
       </div>
-      <div class="fc-kbd-hint">快捷键：空格翻面 · ← / → 切卡 · 1 没记住 · 2 已记住</div>
+      <div class="fc-kbd-hint">空格翻面 · ←/→ 切卡 · 1 没记住 · 2 已记住</div>
     </main>
 
-    <!-- ==================== 视图 3：自适应 6 题型刷题台 ==================== -->
+    <!-- ==================== 视图 3：自适应 6 题型刷题台（大作答空间版） ==================== -->
     <main id="view-study" class="view">
-      <!-- 刷题顶条 -->
       <div class="study-bar">
         <button type="button" class="chip-btn" id="backHomeBtn">← 试卷</button>
         <div class="study-meta">
@@ -218,83 +154,75 @@
           <span class="study-pool-chip" id="studyPoolChip">0</span>
         </div>
         <div class="study-bar-right">
-          <button type="button" class="chip-btn" id="studyWrongToggleBtn">错题 <span id="studyWrongNum">0</span></button>
+          <button type="button" class="chip-btn" id="studyWrongToggleBtn">错 <span id="studyWrongNum">0</span></button>
           <button type="button" class="chip-btn" id="studyPrevBtn" title="上一题">‹</button>
           <button type="button" class="chip-btn" id="studyNextBtn" title="下一题">›</button>
         </div>
       </div>
       <div class="thin-progress"><div id="studyProgressBar"></div></div>
 
-      <!-- 题干卡片（按题型自适应渲染） -->
       <article class="card question-card" id="questionCard">
         <div class="q-tags-row">
-          <span class="badge type-badge" id="qTypeBadge">单选题</span>
+          <span class="badge type-badge" id="qTypeBadge">单选</span>
           <span class="badge ch-badge" id="qChapterBadge">导论</span>
-          <span class="badge prio-badge" id="qPrioBadge">高频</span>
+          <span class="badge prio-badge" id="qPrioBadge" hidden>真题</span>
           <span class="badge trap-badge" id="qTrapBadge" hidden>关系割裂</span>
           <span class="badge state-badge" id="qStateBadge" hidden></span>
           <span class="q-id-tag" id="qIdTag">#ID</span>
         </div>
 
-        <!-- 材料分析专用：可折叠背景材料 -->
+        <!-- 材料分析专用：限高内滚可折叠背景材料 -->
         <details class="material-box" id="studyMaterialBox" open hidden>
-          <summary>📄 展开 / 收起背景材料</summary>
+          <summary>📄 背景材料（点此折叠）</summary>
           <div class="material-text" id="studyMaterialText"></div>
         </details>
 
-        <!-- 题干文字 -->
+        <!-- 题干文字（材料题自动隐藏，省出整行空间） -->
         <h2 class="q-title" id="qTitle">加载中...</h2>
 
         <!-- ========== 形态 A：单选 / 多选互动区 ========== -->
         <div id="modeChoice" class="study-mode" hidden>
           <div class="choice-list" id="choiceList"></div>
           <div class="choice-actions" id="multiSubmitWrap" hidden>
-            <button type="button" class="btn primary full" id="submitMultiBtn">提交多选答案</button>
+            <button type="button" class="btn primary full" id="submitMultiBtn">提交多选</button>
           </div>
           <div class="choice-feedback" id="choiceFeedback" hidden></div>
         </div>
 
-        <!-- ========== 形态 B：3 分简答题「极简原话挖空默写」 ========== -->
+        <!-- ========== 形态 B：3 分简答题 ========== -->
         <div id="modeShort" class="study-mode" hidden>
-          <div class="short-toolbar">
-            <span class="short-label">3分精准原话（点击灰块逐个翻开核对）</span>
-            <button type="button" class="chip-btn sm" id="shortToggleClozeBtn">👁 显示全文</button>
+          <textarea id="shortUserInput" class="subj-textarea" rows="4" placeholder="默写核心关键词或原话..."></textarea>
+          <div class="action-row grid3">
+            <button type="button" class="btn ghost" id="shortToggleClozeBtn">👁 挖空/原文</button>
+            <button type="button" class="btn primary" id="shortGradeBtn">⚡ 秒判</button>
+            <button type="button" class="btn secondary" id="shortAiBtn">🤖 AI</button>
           </div>
-          <div class="verbatim-box" id="shortVerbatimBox"></div>
-          <p class="short-tip" id="shortTip"></p>
-
-          <div class="mini-check-box">
-            <textarea id="shortUserInput" rows="2" placeholder="可选：直接口述或手敲核心关键词，点右侧秒判 3 分采分点..."></textarea>
-            <div class="mini-check-actions">
-              <button type="button" class="btn primary sm" id="shortGradeBtn">⚡ 关键词秒判 (3分)</button>
-              <button type="button" class="btn ghost sm" id="shortAiBtn">🤖 AI 阅卷</button>
-            </div>
-            <div id="shortGradeOut" class="grade-out" hidden></div>
+          <div id="shortGradeOut" class="grade-out" hidden></div>
+          <div id="shortRefWrap" class="short-ref-wrap" hidden>
+            <div class="verbatim-box" id="shortVerbatimBox"></div>
+            <p class="short-tip" id="shortTip" hidden></p>
           </div>
         </div>
 
-        <!-- ========== 形态 C：3 分辨析题「三句拆解 + 可选速刷判对错」 ========== -->
+        <!-- ========== 形态 C：3 分辨析题 ========== -->
         <div id="modeAnalysis" class="study-mode" hidden>
-          <div class="ana-mode-bar">
-            <span class="ana-hint">考场节奏：先判对错（1分）→ 拆 A/B 关系（1分）→ 统筹做法（1分）</span>
+          <div class="ana-toolbar">
             <label class="ctrl-toggle sm">
               <input type="checkbox" id="anaFastModeToggle" />
               <span>⚡ 速刷判对错</span>
             </label>
           </div>
 
-          <!-- C1: 真实考场三句写/背模式（默认） -->
           <div id="anaWritePane">
-            <textarea id="anaUserInput" rows="3" placeholder="口述或手敲 3 句话：① 该观点错误/片面；② 拆解双方辩证关系；③ 落脚教材统筹做法..."></textarea>
-            <div class="action-row">
-              <button type="button" class="btn primary" id="anaRevealBtn">展开 3 步采分点</button>
-              <button type="button" class="btn secondary" id="anaLocalGradeBtn">⚡ 本地秒判 (3分)</button>
-              <button type="button" class="btn ghost" id="anaAiGradeBtn">🤖 AI 阅卷</button>
+            <textarea id="anaUserInput" class="subj-textarea" rows="6" placeholder="①判对错 ②拆A/B关系 ③给统筹做法..."></textarea>
+            <div class="action-row grid3">
+              <button type="button" class="btn ghost" id="anaRevealBtn">答案</button>
+              <button type="button" class="btn primary" id="anaLocalGradeBtn">⚡ 秒判</button>
+              <button type="button" class="btn secondary" id="anaAiGradeBtn">🤖 AI</button>
             </div>
             <div id="anaGradeOut" class="grade-out" hidden></div>
           </div>
 
-          <!-- C2: 可选通勤速刷模式（判对错+四选一依据） -->
           <div id="anaFastPane" hidden>
             <div class="judge-btn-row">
               <button type="button" class="judge-btn" id="judgeTrueBtn">✓ 命题正确</button>
@@ -302,48 +230,51 @@
             </div>
             <div id="judgeFb" class="choice-feedback" hidden></div>
             <div id="reasonWrap" class="reason-wrap" hidden>
-              <div class="reason-title">选出最准确的核心辩证依据：</div>
+              <div class="reason-title">选择核心依据：</div>
               <div id="reasonList" class="reason-list"></div>
               <div id="reasonFb" class="choice-feedback" hidden></div>
             </div>
           </div>
 
-          <!-- 3 步采分卡片 -->
           <div id="anaStepsBox" class="ana-steps" hidden></div>
         </div>
 
-        <!-- ========== 形态 D：5 分论述题「分条展开」 ========== -->
+        <!-- ========== 形态 D：5 分论述题 ========== -->
         <div id="modeEssay" class="study-mode" hidden>
-          <div class="mnemonic-pill" id="essayMnemonic" hidden></div>
-          <textarea id="essayUserInput" rows="4" placeholder="输入提纲要点或完整作答（系统按采分点关键词秒判 5 分，或调用 AI 阅卷）..."></textarea>
-          <div class="action-row">
-            <button type="button" class="btn primary" id="essayRevealBtn">展开参考答案</button>
-            <button type="button" class="btn secondary" id="essayLocalGradeBtn">⚡ 本地秒判 (5分)</button>
-            <button type="button" class="btn ghost" id="essayAiGradeBtn">🤖 AI 阅卷</button>
+          <textarea id="essayUserInput" class="subj-textarea" rows="8" placeholder="分条写出总起定位与核心要点..."></textarea>
+          <div class="action-row grid3">
+            <button type="button" class="btn ghost" id="essayRevealBtn">答案</button>
+            <button type="button" class="btn primary" id="essayLocalGradeBtn">⚡ 秒判</button>
+            <button type="button" class="btn secondary" id="essayAiGradeBtn">🤖 AI</button>
           </div>
           <div id="essayGradeOut" class="grade-out" hidden></div>
 
           <div id="essayAnswerBox" class="essay-answer" hidden>
+            <div class="mnemonic-pill" id="essayMnemonic" hidden></div>
             <div class="ans-head-row">
-              <strong>5分论述参考结构</strong>
-              <button type="button" class="chip-btn sm" id="essayClozeBtn">🕳️ 挖空背诵</button>
+              <strong>参考结构（5分）</strong>
+              <button type="button" class="chip-btn sm" id="essayClozeBtn">🕳️ 挖空</button>
             </div>
             <div class="ans-sec s1"><h4>一、总起定位</h4><div id="essayAnsCore"></div></div>
-            <div class="ans-sec s2"><h4>二、分条展开要点</h4><div id="essayAnsPoints"></div></div>
-            <div class="ans-sec s3"><h4>三、考场避坑 / 延伸</h4><div id="essayAnsApply"></div></div>
+            <div class="ans-sec s2"><h4>二、分条要点</h4><div id="essayAnsPoints"></div></div>
+            <div class="ans-sec s3"><h4>三、延伸避坑</h4><div id="essayAnsApply"></div></div>
             <div class="rubric-box">
-              <div class="rubric-title">采分点清单</div>
+              <div class="rubric-title">采分点</div>
               <ul id="essayRubricList"></ul>
             </div>
           </div>
         </div>
 
-        <!-- ========== 形态 E：15 分材料分析「第1问(7分) + 第2问(8分) 双问拆分」 ========== -->
+        <!-- ========== 形态 E：15 分材料分析（双问 Tab 聚焦切换） ========== -->
         <div id="modeMaterial" class="study-mode" hidden>
+          <div class="mat-tab-bar">
+            <div class="mat-sub-tabs" id="matSubTabs"></div>
+            <button type="button" class="chip-btn sm" id="matYouthBtn">🎓 金句</button>
+          </div>
           <div id="materialSubList" class="material-sub-list"></div>
-          <div class="action-row" style="margin-top:10px;">
-            <button type="button" class="btn secondary" id="matGradeAllBtn">⚡ 合并秒判两问 (15分)</button>
-            <button type="button" class="btn ghost" id="matAiAllBtn">🤖 AI 合并批改</button>
+          <div class="action-row grid2" style="margin-top:8px;">
+            <button type="button" class="btn secondary sm" id="matGradeAllBtn">⚡ 合并秒判 (15分)</button>
+            <button type="button" class="btn ghost sm" id="matAiAllBtn">🤖 AI 合并批改</button>
           </div>
           <div id="matCombinedGradeOut" class="grade-out" hidden></div>
         </div>
@@ -351,31 +282,29 @@
         <div class="card-source-foot" id="cardSourceFoot"></div>
       </article>
 
-      <!-- 底部掌握度反馈条（客观题答完或主观题展开后出现，也可随时标会） -->
+      <!-- 底部掌握度打卡条 -->
       <section class="rating-bar card" id="ratingBar">
         <div class="rating-left">
-          <span class="rating-hint">掌握度打卡：</span>
+          <span class="rating-hint">打卡：</span>
         </div>
         <div class="rating-btns">
-          <button type="button" class="rate-btn r-bad" data-rate="wrong">✕ 没记住（3步回流）</button>
+          <button type="button" class="rate-btn r-bad" data-rate="wrong">✕ 没记住</button>
           <button type="button" class="rate-btn r-mid" data-rate="fuzzy">△ 模糊</button>
-          <button type="button" class="rate-btn r-ok" data-rate="mastered">✓ 已掌握（标会）</button>
+          <button type="button" class="rate-btn r-ok" data-rate="mastered">✓ 已掌握</button>
         </div>
       </section>
     </main>
 
     <!-- ==================== 视图 4：60 分真题模考台 ==================== -->
     <main id="view-mock" class="view">
-      <!-- 未开考时：直接展示 3 套本部原卷 + 随机卷选择器 -->
       <section id="mockLobby" class="mock-lobby">
         <div class="card">
-          <h2 class="sec-title">哈工大三区联考 · 60 分全真模考</h2>
-          <p class="sec-desc">严格对齐 60 分闭卷结构：10单(10分) + 8多(8分) + 2辨析(6分) + 2简答(6分) + 3论述(15分) + 1材料双问(7+8=15分)，限时 120 分钟。随机模考覆盖导论至第 17 章整本书！</p>
+          <h2 class="sec-title">60 分闭卷仿真模考（120 分钟）</h2>
+          <p class="sec-desc">10单 + 8多 + 2辨析 + 2简答 + 3论述 + 1材料双问，覆盖导论至第 17 章。</p>
           <div id="mockPaperList" class="paper-list"></div>
         </div>
       </section>
 
-      <!-- 考试中 / 交卷复盘视图 -->
       <section id="mockRunner" class="mock-runner" hidden>
         <div class="mock-topbar card">
           <div class="mock-meta">
@@ -388,15 +317,12 @@
           </div>
         </div>
 
-        <!-- 交卷成绩单（按 6 大题型分项得分） -->
         <section id="mockReportCard" class="card report-card" hidden></section>
 
-        <!-- 27 题分组导航条（材料 26-1 7分 + 26-2 8分 独立编号） -->
         <div class="card mock-strip-card">
           <div class="mock-strip" id="mockStrip"></div>
         </div>
 
-        <!-- 当前题目作答区 -->
         <article class="card mock-q-card" id="mockQCard"></article>
 
         <div class="mock-nav-row">
@@ -408,24 +334,24 @@
     </main>
   </div>
 
-  <!-- ==================== 弹窗 1：全局搜题与目录直达 ==================== -->
+  <!-- ==================== 弹窗 1：全局搜题与翻卡直达 ==================== -->
   <div class="modal-backdrop" id="searchModal" hidden>
     <div class="modal-box">
       <div class="modal-head">
-        <h3>🔍 全局搜题 / 直达卡片</h3>
+        <h3>🔍 搜题 / 搜翻卡</h3>
         <button type="button" class="icon-btn" data-close="searchModal">✕</button>
       </div>
       <div class="search-controls">
-        <input type="search" id="searchInput" placeholder="输入关键词：新质生产力、2030、丁香人才周、两个确立..." />
+        <input type="search" id="searchInput" placeholder="输入关键词：新质生产力、2030、两个确立..." />
         <select id="searchDeckSelect">
           <option value="all">全部（含翻卡）</option>
-          <option value="flashcard">🃏 3D 翻卡(90张)</option>
-          <option value="single">单选题</option>
-          <option value="multi">多选题</option>
-          <option value="short">简答题(3分)</option>
-          <option value="analysis">辨析题(3分)</option>
-          <option value="essay">论述题(5分)</option>
-          <option value="material">材料分析(15分)</option>
+          <option value="flashcard">🃏 翻卡(90)</option>
+          <option value="single">单选</option>
+          <option value="multi">多选</option>
+          <option value="short">简答</option>
+          <option value="analysis">辨析</option>
+          <option value="essay">论述</option>
+          <option value="material">材料</option>
         </select>
       </div>
       <div class="search-meta" id="searchMeta"></div>
@@ -433,49 +359,73 @@
     </div>
   </div>
 
-  <!-- ==================== 弹窗 2：AI 阅卷网关配置（兼容马原服务端） ==================== -->
+  <!-- ==================== 弹窗 2：AI 阅卷网关配置 ==================== -->
   <div class="modal-backdrop" id="aiModal" hidden>
     <div class="modal-box">
       <div class="modal-head">
-        <h3>🤖 AI 深度阅卷配置</h3>
+        <h3>🤖 AI 阅卷配置</h3>
         <button type="button" class="icon-btn" data-close="aiModal">✕</button>
       </div>
-      <p class="modal-desc">100% 兼容你现有的马原 AI 转发网关协议（<code>POST /api/grade</code>），Prompt 已内置长度保护。不填也可以离线使用本地采分点秒判。</p>
+      <p class="modal-desc">兼容 <code>POST /api/grade</code>，留空自动恢复默认网关；离线时可用本地秒判。</p>
       <label class="field-label">
         <span>转发接口 URL</span>
-        <input type="url" id="aiEndpointInput" placeholder="例如 https://你的域名/api/grade 或留空同源 /api/grade" />
+        <input type="url" id="aiEndpointInput" placeholder="https://.../api/grade 或 /api/grade" />
       </label>
       <label class="field-label">
-        <span>访问口令 Token（可选，对应 PROXY_TOKEN）</span>
-        <input type="password" id="aiTokenInput" placeholder="若服务端未设口令可留空" />
+        <span>访问口令 Token（可选）</span>
+        <input type="password" id="aiTokenInput" placeholder="无口令可留空" />
       </label>
       <label class="field-label">
-        <span>模型名（可选，服务端会锁定主力模型）</span>
-        <input type="text" id="aiModelInput" placeholder="默认留空或 deepseek-chat" />
+        <span>模型名（可选）</span>
+        <input type="text" id="aiModelInput" placeholder="留空使用默认" />
       </label>
       <div class="modal-foot">
         <span class="ai-status" id="aiTestStatus"></span>
         <div class="modal-btns">
           <button type="button" class="btn ghost sm" id="aiResetBtn">恢复默认</button>
           <button type="button" class="btn ghost" id="aiTestBtn">测试连通</button>
-          <button type="button" class="btn primary" id="aiSaveBtn">保存配置</button>
+          <button type="button" class="btn primary" id="aiSaveBtn">保存</button>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- ==================== 弹窗 3：青年/工大金句快查抽屉（材料第2问随时偷瞄） ==================== -->
+  <!-- ==================== 弹窗 3：偏好设置与数据备份 ==================== -->
+  <div class="modal-backdrop" id="settingsModal" hidden>
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3>⚙️ 偏好设置与进度备份</h3>
+        <button type="button" class="icon-btn" data-close="settingsModal">✕</button>
+      </div>
+      <div class="settings-list">
+        <label class="settings-row">
+          <span>单选答对后自动切下一题</span>
+          <input type="checkbox" id="autoNextToggle" />
+        </label>
+        <div class="settings-info">三区联考全书范围：导论 + 第 1–17 章（391 题 + 90 张翻卡）</div>
+      </div>
+      <div class="divider-line"></div>
+      <div class="ctrl-footer">
+        <button type="button" class="btn ghost sm" id="exportBtn">📤 导出进度</button>
+        <button type="button" class="btn ghost sm" id="importBtn">📥 导入进度</button>
+        <input type="file" id="importFileInput" accept="application/json,.json" hidden />
+        <button type="button" class="btn ghost sm danger-txt" id="resetProgressBtn">🗑️ 清空记录</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 弹窗 4：青年/工大金句快查 ==================== -->
   <div class="modal-backdrop" id="youthModal" hidden>
     <div class="modal-box">
       <div class="modal-head">
-        <h3>🎓 新时代青年 / 哈工大万能语料（材料第2问救命句）</h3>
+        <h3>🎓 青年 / 哈工大万能金句</h3>
         <button type="button" class="icon-btn" data-close="youthModal">✕</button>
       </div>
       <div class="youth-cheat-body">
-        <p><strong>① 铸魂立志（思想）：</strong>坚定理想信念，增强“四个意识”、坚定<strong>“四个自信”</strong>、做到“两个维护”，把个人理想融入国家发展和<strong>民族复兴伟业</strong>之中。</p>
-        <p><strong>② 勤学创新（学业/工大特色）：</strong>立足工科专业刻苦学习科学文化知识，夯实基础研究与工程实践本领，弘扬<strong>哈工大“规格严格、功夫到家”</strong>与航天国防报国精神，勇攀科技高峰，服务<strong>高水平科技自立自强</strong>。</p>
-        <p><strong>③ 知行合一（实践）：</strong>坚持<strong>人民至上</strong>，积极投身社会实践、大创科研、志愿服务与基层一线，在服务人民、奉献社会中实现人生价值。</p>
-        <p><strong>④ 紧扣材料定制尾句：</strong>生态题加“践行<strong>绿色低碳生活方式</strong>”；文化题加“坚定<strong>文化自信</strong>、反对盲目排外、讲好中国故事”；东北/龙江题加“投身<strong>东北全面振兴</strong>与新质生产力建设”。</p>
+        <p><strong>① 立志：</strong>坚定理想信念，增强“四个意识”、坚定<strong>“四个自信”</strong>、做到“两个维护”，把个人理想融入<strong>民族复兴伟业</strong>。</p>
+        <p><strong>② 勤学：</strong>立足工科刻苦钻研，弘扬<strong>哈工大“规格严格、功夫到家”</strong>与航天国防精神，服务<strong>高水平科技自立自强</strong>。</p>
+        <p><strong>③ 实践：</strong>坚持<strong>人民至上</strong>，投身大创科研、志愿服务与基层一线，在奉献中实现人生价值。</p>
+        <p><strong>④ 尾句适配：</strong>生态题加<strong>绿色低碳</strong>；文化题加<strong>文化自信/讲好中国故事</strong>；东北题加<strong>东北全面振兴/新质生产力</strong>。</p>
       </div>
     </div>
   </div>
