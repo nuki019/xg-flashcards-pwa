@@ -905,5 +905,259 @@ export const REAL_AND_CURATED_OBJECTIVES = [
     answer: ['A', 'B', 'C', 'D'],
     explanation: '第七章第三节加快建设科技强国四大举措（注意A项：基础研究是源头；D项：要开放合作而非封闭），全选 ABCD。',
     source: '1-14章高频多选'
+  },
+
+  // ==================== 三区联考全书补强：第 15–17 章真题单选（2 题）+ 高频多选（12 题） ====================
+  {
+    id: 'ORSZ16',
+    deck: 'objective',
+    chapter: '第十六章 中国特色大国外交',
+    examWeight: 1,
+    priorityTag: '25秋深区真题',
+    isMulti: false,
+    question: '尽管当今世界变乱交织、局部冲突频发，但（ ）仍然是当今世界的时代主题。',
+    options: [
+      { key: 'A', text: '战争与革命' },
+      { key: 'B', text: '产业转型' },
+      { key: 'C', text: '和平与发展' },
+      { key: 'D', text: '科技与竞争' }
+    ],
+    answer: ['C'],
+    explanation: '2025秋哈工大（深圳）单选13原题 & 25春本部多选易混点：和平与发展仍然是时代主题，只是面临严峻挑战。',
+    source: '三区历年真题'
+  },
+  {
+    id: 'ORSZ17',
+    deck: 'objective',
+    chapter: '第十七章 全面从严治党',
+    examWeight: 1,
+    priorityTag: '25秋深区真题',
+    isMulti: false,
+    question: '新时代党的建设的根本原则是（ ）。',
+    options: [
+      { key: 'A', text: '坚持和加强党的全面领导' },
+      { key: 'B', text: '坚持党要管党、全面从严治党' },
+      { key: 'C', text: '以党的政治建设为统领' },
+      { key: 'D', text: '以坚定理想信念宗旨为根基' }
+    ],
+    answer: ['A'],
+    explanation: '2025秋哈工大（深圳）单选15原题。新时代党的建设总要求中：根本原则=坚持和加强党的全面领导；指导方针=坚持党要管党、全面从严治党；统领=党的政治建设。',
+    source: '三区历年真题'
+  },
+  {
+    id: 'OMC1501',
+    deck: 'objective',
+    chapter: '第十五章 一国两制与祖国统一',
+    examWeight: 1,
+    priorityTag: '15章高频多选',
+    isMulti: true,
+    question: '全面准确、坚定不移贯彻“一国两制”方针，必须把握以下核心要义（ ）。',
+    options: [
+      { key: 'A', text: '维护国家主权、安全、发展利益是“一国两制”方针的最高原则' },
+      { key: 'B', text: '“一国”是实行“两制”的前提和基础，“两制”从属和派生于“一国”' },
+      { key: 'C', text: '坚持中央全面管治权和保障特别行政区高度自治权相统一' },
+      { key: 'D', text: '落实“爱国者治港”“爱国者治澳”原则' }
+    ],
+    answer: ['A', 'B', 'C', 'D'],
+    explanation: '第十五章第一节“一国两制”四大核心要义，全选 ABCD。',
+    source: '15-17章高频多选'
+  },
+  {
+    id: 'OMC1502',
+    deck: 'objective',
+    chapter: '第十五章 一国两制与祖国统一',
+    examWeight: 1,
+    priorityTag: '15章高频多选',
+    isMulti: true,
+    question: '关于新时代党解决台湾问题的总体方略，下列说法正确的是（ ）。',
+    options: [
+      { key: 'A', text: '坚持一个中国原则和“九二共识”是两岸关系和平发展的政治基础' },
+      { key: 'B', text: '“和平统一、一国两制”是实现国家统一的最佳方式' },
+      { key: 'C', text: '决不承诺放弃使用武力，保留采取一切必要措施的选项' },
+      { key: 'D', text: '台湾问题是中国核心利益中的核心，不容任何外来干涉' }
+    ],
+    answer: ['A', 'B', 'C', 'D'],
+    explanation: '第十五章第三节解决台湾问题总体方略核心要点，全选 ABCD。',
+    source: '15-17章高频多选'
+  },
+  {
+    id: 'OMC1503',
+    deck: 'objective',
+    chapter: '第十五章 一国两制与祖国统一',
+    examWeight: 1,
+    priorityTag: '15章防坑多选',
+    isMulti: true,
+    question: '关于保持香港、澳门长期繁荣稳定，以下表述正确的是（ ）。',
+    options: [
+      { key: 'A', text: '必须坚持依法治港治澳，维护宪法和基本法确定的特别行政区宪制秩序' },
+      { key: 'B', text: '支持香港、澳门更好融入国家发展大局（如粤港澳大湾区建设）' },
+      { key: 'C', text: '特别行政区的高度自治权等同于完全自治、可脱离中央管治' },
+      { key: 'D', text: '必须落实特别行政区维护国家安全的法律制度和执行机制' }
+    ],
+    answer: ['A', 'B', 'D'],
+    explanation: '防坑：C项“等同于完全自治、脱离中央管治”错误，特别行政区高度自治权来源于中央授权，须与中央全面管治权相统一。',
+    source: '15-17章高频多选'
+  },
+  {
+    id: 'OMC1504',
+    deck: 'objective',
+    chapter: '第十五章 一国两制与祖国统一',
+    examWeight: 1,
+    priorityTag: '15章高频多选',
+    isMulti: true,
+    question: '祖国完全统一一定要实现，也一定能够实现，这是因为（ ）。',
+    options: [
+      { key: 'A', text: '实现祖国完全统一是中华民族伟大复兴的必然要求' },
+      { key: 'B', text: '解决台湾问题、实现祖国完全统一是全体中华儿女的共同愿望' },
+      { key: 'C', text: '国家强大、民族复兴、两岸统一的历史大势不可阻挡' },
+      { key: 'D', text: '“台独”分裂行径和外部势力干涉违背历史潮流，注定失败' }
+    ],
+    answer: ['A', 'B', 'C', 'D'],
+    explanation: '第十五章推进祖国完全统一的历史必然性，全选 ABCD。',
+    source: '15-17章高频多选'
+  },
+  {
+    id: 'OMC1601',
+    deck: 'objective',
+    chapter: '第十六章 中国特色大国外交',
+    examWeight: 1,
+    priorityTag: '16章高频多选',
+    isMulti: true,
+    question: '推动构建人类命运共同体，核心是建设（ ）的世界。',
+    options: [
+      { key: 'A', text: '持久和平、普遍安全' },
+      { key: 'B', text: '共同繁荣、开放包容' },
+      { key: 'C', text: '清洁美丽' },
+      { key: 'D', text: '单极主导、零和博弈' }
+    ],
+    answer: ['A', 'B', 'C'],
+    explanation: '人类命运共同体“五世界”目标：持久和平、普遍安全、共同繁荣、开放包容、清洁美丽（排除D项单极主导/零和博弈）。',
+    source: '15-17章高频多选'
+  },
+  {
+    id: 'OMC1602',
+    deck: 'objective',
+    chapter: '第十六章 中国特色大国外交',
+    examWeight: 1,
+    priorityTag: '16章高频多选',
+    isMulti: true,
+    question: '我国倡导弘扬的全人类共同价值包括（ ）。',
+    options: [
+      { key: 'A', text: '和平、发展' },
+      { key: 'B', text: '公平、正义' },
+      { key: 'C', text: '民主、自由' },
+      { key: 'D', text: '霸权、扩张' }
+    ],
+    answer: ['A', 'B', 'C'],
+    explanation: '全人类共同价值共 12 字：和平、发展、公平、正义、民主、自由（注意不要与社会主义核心价值观 24 字混淆）。',
+    source: '15-17章高频多选'
+  },
+  {
+    id: 'OMC1603',
+    deck: 'objective',
+    chapter: '第十六章 中国特色大国外交',
+    examWeight: 1,
+    priorityTag: '16章高频多选',
+    isMulti: true,
+    question: '新时代中国特色大国外交的鲜明特征与核心主张包括（ ）。',
+    options: [
+      { key: 'A', text: '始终坚持维护世界和平、促进共同发展的外交政策宗旨' },
+      { key: 'B', text: '坚持独立自主的和平外交政策，坚持结伴而不结盟' },
+      { key: 'C', text: '推动构建相互尊重、公平正义、合作共赢的新型国际关系' },
+      { key: 'D', text: '提出并落实全球发展倡议、全球安全倡议、全球文明倡议' }
+    ],
+    answer: ['A', 'B', 'C', 'D'],
+    explanation: '第十六章核心主干全涵盖：宗旨+根本原则(独立自主不结盟)+新型国际关系+三大全球倡议，全选 ABCD。',
+    source: '15-17章高频多选'
+  },
+  {
+    id: 'OMC1604',
+    deck: 'objective',
+    chapter: '第十六章 中国特色大国外交',
+    examWeight: 1,
+    priorityTag: '16章高频多选',
+    isMulti: true,
+    question: '高质量共建“一带一路”是推动构建人类命运共同体的重要实践平台，必须坚持（ ）。',
+    options: [
+      { key: 'A', text: '共商共建共享原则' },
+      { key: 'B', text: '开放、绿色、廉洁理念' },
+      { key: 'C', text: '高标准、可持续、惠民生目标' },
+      { key: 'D', text: '中国单边主导、排斥他国参与' }
+    ],
+    answer: ['A', 'B', 'C'],
+    explanation: '共建“一带一路”坚持共商共建共享原则、开放绿色廉洁理念、高标准可持续惠民生目标（排除D项单边排外）。',
+    source: '15-17章高频多选'
+  },
+  {
+    id: 'OMC1701',
+    deck: 'objective',
+    chapter: '第十七章 全面从严治党',
+    examWeight: 1,
+    priorityTag: '17章高频多选',
+    isMulti: true,
+    question: '关于全面从严治党的核心、基础、关键、要害，下列说法正确的是（ ）。',
+    options: [
+      { key: 'A', text: '核心是加强党的领导' },
+      { key: 'B', text: '基础在全面' },
+      { key: 'C', text: '关键在严' },
+      { key: 'D', text: '要害在治' }
+    ],
+    answer: ['A', 'B', 'C', 'D'],
+    explanation: '第十七章高频成组词：核心是加强党的领导，基础在全面，关键在严，要害在治。全选 ABCD。',
+    source: '15-17章高频多选'
+  },
+  {
+    id: 'OMC1702',
+    deck: 'objective',
+    chapter: '第十七章 全面从严治党',
+    examWeight: 1,
+    priorityTag: '17章高频多选',
+    isMulti: true,
+    question: '新时代党的建设总要求强调，必须把党的（ ）摆在首位、作为统领，并统筹推进其他各项建设，包括（ ）。',
+    options: [
+      { key: 'A', text: '以党的政治建设为统领（首位）' },
+      { key: 'B', text: '思想建设是党的基础性建设' },
+      { key: 'C', text: '把制度建设贯穿其中' },
+      { key: 'D', text: '深入推进反腐败斗争' }
+    ],
+    answer: ['A', 'B', 'C', 'D'],
+    explanation: '新时代党的建设总要求（5+2 格局）：以政治建设为统领，思想建设为基础性建设，全面推进政治、思想、组织、作风、纪律建设，把制度建设贯穿其中，深入推进反腐败斗争。',
+    source: '15-17章高频多选'
+  },
+  {
+    id: 'OMC1703',
+    deck: 'objective',
+    chapter: '第十七章 全面从严治党',
+    examWeight: 1,
+    priorityTag: '17章防坑多选',
+    isMulti: true,
+    question: '关于打赢反腐败斗争攻坚战持久战和党的自我革命，以下表述正确的是（ ）。',
+    options: [
+      { key: 'A', text: '坚持不敢腐、不能腐、不想腐一体推进' },
+      { key: 'B', text: '勇于自我革命是我们党跳出治乱兴衰历史周期率的第二个答案' },
+      { key: 'C', text: '腐败是危害党的生命力和战斗力的最大毒瘤，反腐败是最彻底的自我革命' },
+      { key: 'D', text: '反腐败斗争已取得压倒性胜利，可以歇歇脚、松口气了' }
+    ],
+    answer: ['A', 'B', 'C'],
+    explanation: '防坑：D项“可以歇歇脚、松口气”严重错误！全面从严治党永远在路上，党的自我革命永远在路上，必须永远吹冲锋号。',
+    source: '15-17章高频多选'
+  },
+  {
+    id: 'OMC1704',
+    deck: 'objective',
+    chapter: '第十七章 全面从严治党',
+    examWeight: 1,
+    priorityTag: '17章高频多选',
+    isMulti: true,
+    question: '伟大建党精神是中国共产党的精神之源，其 32 字内涵包括（ ）。',
+    options: [
+      { key: 'A', text: '坚持真理、坚守理想' },
+      { key: 'B', text: '践行初心、担当使命' },
+      { key: 'C', text: '不怕牺牲、英勇斗争' },
+      { key: 'D', text: '对党忠诚、不负人民' }
+    ],
+    answer: ['A', 'B', 'C', 'D'],
+    explanation: '伟大建党精神 32 字：坚持真理、坚守理想，践行初心、担当使命，不怕牺牲、英勇斗争，对党忠诚、不负人民。全选 ABCD。',
+    source: '15-17章高频多选'
   }
 ];

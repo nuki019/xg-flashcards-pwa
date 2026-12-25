@@ -72,7 +72,7 @@
   // 紧凑 3 档快捷策略（替代原马原 6 项手动权重滑块）
   const STRATEGY_PROFILES = {
     balanced: {
-      desc: '按本部 60 分闭卷真实分值比例均衡抽题，错题间隔 3 步自动回流',
+      desc: '按三区联考整本书（导论+1–17章）60 分闭卷比例均衡抽题，错题 3 步自动回流',
       weights: { single: 1.0, multi: 1.4, analysis: 1.0, short: 1.1, essay: 1.4, material: 1.5 },
     },
     quick_score: {
@@ -215,15 +215,15 @@
   }
 
   function getActiveCards() {
-    return prefs.includeCh15to17 ? RAW_CARDS : RAW_CARDS.filter((c) => !c.optional15to17);
+    return RAW_CARDS;
   }
 
   function getActiveFlashcards() {
-    return prefs.includeCh15to17 ? RAW_FLASHCARDS : RAW_FLASHCARDS.filter((c) => !c.optional15to17);
+    return RAW_FLASHCARDS;
   }
 
   function getActiveFcGroups() {
-    return prefs.includeCh15to17 ? FC_GROUPS : FC_GROUPS.filter((g) => !g.optional15to17);
+    return FC_GROUPS;
   }
 
   function getCardProg(id) {
@@ -302,12 +302,23 @@
   function openModal(id) { $(id).hidden = false; }
   function closeModal(id) { $(id).hidden = true; }
 
-  // ===== 视图 1：试卷总览（60 分地图） =====
+  // ===== 视图 1：试卷总览（60 分地图 · 导论+1–17章顺序排列） =====
+  const CHAPTER_ORDER = [
+    '导论', '第一章', '第二章', '第三章', '第四章', '第五章', '第六章',
+    '第七章', '第八章', '第九章', '第十章', '第十一章', '第十二章',
+    '第十三章', '第十四章', '第十五章', '第十六章', '第十七章',
+  ];
+  function chapterRank(ch) {
+    const idx = CHAPTER_ORDER.findIndex((prefix) => String(ch || '').startsWith(prefix));
+    return idx === -1 ? 999 : idx;
+  }
+
   function populateChapterFilter() {
-    const chapters = [...new Set(getActiveCards().map((c) => c.chapter))];
+    const chapters = [...new Set(getActiveCards().map((c) => c.chapter))]
+      .sort((a, b) => chapterRank(a) - chapterRank(b));
     const sel = $('chapterFilter');
     const prev = sel.value || 'all';
-    sel.innerHTML = `<option value="all">全部章节（${getActiveCards().length}题）</option>` +
+    sel.innerHTML = `<option value="all">全书章节（导论+1–17章 · ${getActiveCards().length}题）</option>` +
       chapters.map((ch) => `<option value="${escapeHtml(ch)}">${escapeHtml(ch)}</option>`).join('');
     sel.value = chapters.includes(prev) ? prev : 'all';
     currentChapter = sel.value;
@@ -323,7 +334,7 @@
     $('estScoreBar').style.width = `${Math.min(100, (est / 60) * 100)}%`;
     $('todayCountVal').textContent = String(state.today.count || 0);
     $('wrongCountVal').textContent = String(allSt.wrong);
-    $('masteryText').textContent = `已标会 ${allSt.mastered} / ${allSt.total} 题（${prefs.includeCh15to17 ? '导论 + 第 1–17 章' : '导论 + 第 1–14 章'}）`;
+    $('masteryText').textContent = `已标会 ${allSt.mastered} / ${allSt.total} 题（三区联考全书：导论 + 第 1–17 章）`;
 
     // 策略条
     const prof = STRATEGY_PROFILES[prefs.strategy] || STRATEGY_PROFILES.balanced;
@@ -358,7 +369,6 @@
 
     $('wrongOnlyToggle').checked = wrongOnly;
     $('autoNextToggle').checked = Boolean(prefs.autoNextOnCorrect);
-    $('includeCh15to17Toggle').checked = Boolean(prefs.includeCh15to17);
   }
 
   // ===== 视图 2：一级核心页「🃏 正反面 3D 翻卡闪卡」 =====
@@ -1034,7 +1044,7 @@
     const rndBtn = document.createElement('button');
     rndBtn.type = 'button';
     rndBtn.className = 'paper-btn';
-    rndBtn.innerHTML = `<strong>🎲 26秋 60 分随机仿真模考</strong><span>从当前范围按官方 60 分卷面随机抽卷：10单+8多+2辨析+2简答+3论述+1材料双问</span>`;
+    rndBtn.innerHTML = `<strong>🎲 26秋三区联考 60 分整本书随机模考</strong><span>从导论至第 17 章全书随机抽卷：10单(10)+8多(8)+2辨(6)+2简(6)+3论(15)+1材料双问(15)</span>`;
     rndBtn.addEventListener('click', () => startMockExam(null));
     list.appendChild(rndBtn);
   }
@@ -1419,13 +1429,6 @@
     $('chapterFilter').addEventListener('change', (e) => { currentChapter = e.target.value; });
     $('wrongOnlyToggle').addEventListener('change', (e) => { wrongOnly = e.target.checked; });
     $('autoNextToggle').addEventListener('change', (e) => { prefs.autoNextOnCorrect = e.target.checked; savePrefs(); });
-    $('includeCh15to17Toggle').addEventListener('change', (e) => {
-      prefs.includeCh15to17 = e.target.checked;
-      savePrefs();
-      rebuildFlashQueue(false);
-      renderHome();
-      showToast(prefs.includeCh15to17 ? '已开启第 15–17 章保底扩展（+33 题 / +6 翻卡）' : '已切换为导论 + 第 1–14 章核心范围');
-    });
 
     // 导入/导出/重置
     $('exportBtn').addEventListener('click', exportProgress);

@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="习概冲刺" />
-  <title>哈工大本部 26秋习概冲刺台 · 60分闭卷版</title>
+  <title>哈工大三区联考 26秋习概冲刺台 · 全书60分闭卷版</title>
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" type="image/svg+xml" href="./assets/icon.svg" />
   <link rel="apple-touch-icon" href="./assets/icon.svg" />
@@ -20,7 +20,7 @@
       <div class="brand-wrap" id="brandHomeBtn" role="button" tabindex="0">
         <span class="brand-dot">习</span>
         <div class="brand-text">
-          <div class="brand-title">哈工大本部 26秋习概冲刺</div>
+          <div class="brand-title">哈工大三区联考 26秋习概</div>
           <div class="brand-sub" id="countdownBadge">距离 12.31 闭卷 · 计算中</div>
         </div>
       </div>
@@ -44,7 +44,7 @@
       <section class="hero-card">
         <div class="hero-top">
           <div>
-            <div class="hero-kicker">哈工大本部闭卷 · 平时 40 分 + 期末卷面 60 分</div>
+            <div class="hero-kicker">一校三区联考（本部·威海·深圳）· 整本书导论+1–17章 · 期末闭卷 60 分</div>
             <div class="hero-score-row">
               <span class="hero-score-num" id="estScoreVal">0.0</span>
               <span class="hero-score-unit">/ 60 分 预估期末卷面</span>
@@ -59,7 +59,7 @@
           <div class="score-bar-fill" id="estScoreBar"></div>
         </div>
         <div class="hero-subrow">
-          <span id="masteryText">已标会 0 / 300 题（当前范围：导论 + 第 1–14 章）</span>
+          <span id="masteryText">已标会 0 / 357 题（三区联考全书：导论 + 第 1–17 章）</span>
           <button type="button" class="link-btn" id="quickWrongStartBtn">只刷错题 →</button>
         </div>
       </section>
@@ -69,7 +69,7 @@
         <div class="strategy-head">
           <div>
             <div class="sec-title">智能开刷策略</div>
-            <div class="sec-desc" id="strategyDesc">按本部 60 分闭卷真实题型权重均衡抽题，错题 3 步后自动回流</div>
+            <div class="sec-desc" id="strategyDesc">按三区联考整本书 60 分闭卷权重均衡抽题，错题 3 步后自动回流</div>
           </div>
           <button type="button" class="btn primary" id="smartStartBtn">▶ 智能开刷</button>
         </div>
@@ -83,7 +83,7 @@
       <!-- 6 大本部真题模块矩阵 -->
       <section class="section-block">
         <div class="section-hdr">
-          <h2 class="sec-title">按本部试卷 6 大题型专项突破</h2>
+          <h2 class="sec-title">按 60 分闭卷 6 大题型专项突破</h2>
           <span class="sec-hint">点击任意题型直接开刷</span>
         </div>
         <div class="deck-grid" id="deckGrid"></div>
@@ -94,16 +94,16 @@
         <button type="button" class="banner-btn teal" id="goFlashcardsBtn">
           <div class="banner-icon">🃏</div>
           <div class="banner-body">
-            <strong>正反面翻卡速背（74 张核心卡）</strong>
-            <span>之最速配 · 成组防串台 · 2030/2060 · 1–14章核心词</span>
+            <strong>正反面翻卡速背（86 张全书卡）</strong>
+            <span>之最速配 · 成组防串台 · 2030/2060 · 1–17章全书核心</span>
           </div>
           <span class="banner-arrow">→</span>
         </button>
         <button type="button" class="banner-btn amber" id="goMockPickerBtn">
           <div class="banner-icon">🎯</div>
           <div class="banner-body">
-            <strong>3 套本部历年原卷模考</strong>
-            <span>26春南岗 / 25秋丁香人才周 / 25春 · 严格 60 分计时</span>
+            <strong>3 套历年原卷 + 全书随机模考</strong>
+            <span>26春 / 25秋 / 25春原卷 + 1–17章整本书 60 分随机仿真</span>
           </div>
           <span class="banner-arrow">→</span>
         </button>
@@ -129,10 +129,7 @@
         <div class="divider-line"></div>
 
         <div class="ctrl-row scope-row">
-          <label class="ctrl-toggle scope-toggle">
-            <input type="checkbox" id="includeCh15to17Toggle" />
-            <span><strong>包含第 15–17 章</strong>（默认按不考隐藏，若官宣纳入再开启，+33 题）</span>
-          </label>
+          <span class="scope-pill">📚 <strong>三区联考范围已同步为整本书</strong>：导论 + 第 1–17 章全覆盖（含一国两制、大国外交、全面从严治党与新质生产力）</span>
         </div>
 
         <div class="ctrl-footer">
@@ -154,8 +151,8 @@
       <!-- 单行极简进度与工具栏 -->
       <div class="fc-status-bar">
         <div class="fc-status-left">
-          <span class="fc-counter" id="fcCounter">1/74</span>
-          <span class="fc-mastered-pill" id="fcMasteredPill">会 0/74</span>
+          <span class="fc-counter" id="fcCounter">1/86</span>
+          <span class="fc-mastered-pill" id="fcMasteredPill">会 0/86</span>
         </div>
         <div class="fc-status-right">
           <label class="fc-mini-toggle" title="仅刷未记住的卡片">
@@ -371,8 +368,8 @@
       <!-- 未开考时：直接展示 3 套本部原卷 + 随机卷选择器 -->
       <section id="mockLobby" class="mock-lobby">
         <div class="card">
-          <h2 class="sec-title">哈工大本部 60 分全真模考</h2>
-          <p class="sec-desc">严格对齐官方大纲 60 分期末闭卷结构：10单(10分) + 8多(8分) + 2辨析(6分) + 2简答(6分) + 3论述(15分) + 1材料双问(7+8=15分)，限时 120 分钟。</p>
+          <h2 class="sec-title">哈工大三区联考 · 60 分全真模考</h2>
+          <p class="sec-desc">严格对齐 60 分闭卷结构：10单(10分) + 8多(8分) + 2辨析(6分) + 2简答(6分) + 3论述(15分) + 1材料双问(7+8=15分)，限时 120 分钟。随机模考覆盖导论至第 17 章整本书！</p>
           <div id="mockPaperList" class="paper-list"></div>
         </div>
       </section>

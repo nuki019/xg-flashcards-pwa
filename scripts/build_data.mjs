@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// 哈工大本部 2026 秋习概冲刺闪卡 PWA（v3 深度定制版）- 单一数据源构建器
-// 严格对齐哈工大本部 60 分官方闭卷期末卷 6 大题型（平时 40 分 + 期末闭卷 60 分）：
+// 哈工大（一校三区联考）2026 秋习概冲刺闪卡 PWA（全书导论+第1–17章版）- 单一数据源构建器
+// 严格对齐 60 分官方闭卷期末卷 6 大题型（平时 40 分 + 期末闭卷 60 分，三区联考整本书全覆盖）：
 //   single(单选10分) / multi(多选8分) / short(简答一句默写6分) / analysis(辨析三句拆解6分) / essay(论述分条展开15分) / material(材料双问7+8=15分)
 // 用法：D:\SnowLuma\node.exe scripts/build_data.mjs
 
@@ -47,12 +47,12 @@ function pushCard(card) {
   return true;
 }
 
-// 1. 简答题专属卡组（3 分原话精准默写：20 核心 + 3 预留）
+// 1. 简答题专属卡组（3 分原话精准默写：导论 + 第 1–17 章全书 26 题）
 for (const c of SHORT_ANSWER_CARDS) {
-  pushCard({ ...c, deck: 'short', optional15to17: Boolean(c.optional15to17) });
+  pushCard({ ...c, deck: 'short', optional15to17: false });
 }
 
-// 2. 论述题专属卡组（5 分分条展开：剔除已拆入 short 专区的 6 道纯简答题，避免重复）
+// 2. 论述题专属卡组（5 分分条展开：剔除已拆入 short 专区的 6 道纯简答题，全书 36 题）
 const MOVED_TO_SHORT = new Set(['S001', 'S002', 'S004', 'S013', 'S029', 'S030']);
 for (const c of SUBJECTIVE_CARDS) {
   if (MOVED_TO_SHORT.has(c.id)) continue;
@@ -61,13 +61,13 @@ for (const c of SUBJECTIVE_CARDS) {
     id: c.id.replace(/^S/, 'E'),
     deck: 'essay',
     examWeight: 5,
-    optional15to17: Boolean(c.optional15to17),
+    optional15to17: false,
   });
 }
 
-// 3. 材料分析双问卡组（第1问7分 + 第2问8分 = 15分）
+// 3. 材料分析双问卡组（第1问7分 + 第2问8分 = 15分，全书 10 题）
 for (const c of MATERIAL_CARDS) {
-  pushCard({ ...c, deck: 'material', optional15to17: Boolean(c.optional15to17) });
+  pushCard({ ...c, deck: 'material', optional15to17: false });
 }
 
 // 4. 辨析题卡组（3分：三步拆解 + 可选速刷判断，自动标注陷阱类型）
@@ -90,11 +90,11 @@ for (const c of ANALYSIS_CARDS) {
       { label: '② 拆解辩证关系（1分）', text: c.answer.points },
       { label: '③ 统筹正确做法（1分）', text: c.answer.apply },
     ],
-    optional15to17: Boolean(c.optional15to17),
+    optional15to17: false,
   });
 }
 
-// 5. 核心真题单选 & 多选（拆分为独立 single / multi 两个卡组！）
+// 5. 核心真题单选 & 多选（含 15–17 章补强多选与深区真题单选）
 for (const c of REAL_AND_CURATED_OBJECTIVES) {
   const isMulti = Boolean(c.isMulti);
   pushCard({
@@ -102,17 +102,17 @@ for (const c of REAL_AND_CURATED_OBJECTIVES) {
     deck: isMulti ? 'multi' : 'single',
     examWeight: 1,
     isMulti,
-    optional15to17: Boolean(c.optional15to17),
+    optional15to17: false,
   });
 }
 
-// 6. 并入精选 1-14 章高频单选（上限 98 题）+ 15-17 预留单选（24 题）
+// 6. 并入精选全书（1–17 章）高频单选
 let sIdx = 1;
 let sCoreAdded = 0;
 for (const item of pool.singles) {
   if (!item.optional15to17 && sCoreAdded >= 98) continue;
   const id = item.optional15to17
-    ? `OP15S${String(sIdx++).padStart(2, '0')}`
+    ? `OS15_${String(sIdx++).padStart(2, '0')}`
     : `OS${String(sIdx++).padStart(3, '0')}`;
   const normAnswer = [...new Set(
     (Array.isArray(item.answer) ? item.answer : [item.answer])
@@ -124,9 +124,9 @@ for (const item of pool.singles) {
     id,
     deck: promotedMulti ? 'multi' : 'single',
     chapter: item.chapter,
-    optional15to17: Boolean(item.optional15to17),
+    optional15to17: false,
     examWeight: 1,
-    priorityTag: item.optional15to17 ? '15-17预留' : (promotedMulti ? '多选·原单选勘误' : '高频单选'),
+    priorityTag: item.optional15to17 ? '15-17章高频' : (promotedMulti ? '多选·原单选勘误' : '高频单选'),
     isMulti: promotedMulti,
     question: item.question,
     options: item.options,
@@ -263,17 +263,13 @@ function calcStats(list) {
   };
 }
 
-const coreList = allCards.filter((c) => !c.optional15to17);
-const optList = allCards.filter((c) => c.optional15to17);
-
 const payload = {
-  version: 3,
+  version: 4,
+  scope: '三区联考 · 整本书（导论 + 第 1–17 章）',
   generatedAt: new Date().toISOString(),
   examDate: '2026-12-31T08:30:00+08:00',
-  title: '哈工大本部 26秋习概冲刺',
-  stats: calcStats(coreList),
-  statsAllWith15to17: calcStats(allCards),
-  optional15to17Count: optList.length,
+  title: '哈工大三区联考 26秋习概冲刺',
+  stats: calcStats(allCards),
   realPapers,
   cards: allCards
 };
@@ -282,16 +278,16 @@ fs.writeFileSync(path.join(dataDir, 'cards.json'), JSON.stringify(payload, null,
 fs.writeFileSync(path.join(dataDir, 'cards.js'), `window.XIGAI_DECK = ${JSON.stringify(payload)};\n`, 'utf8');
 
 const report = {
-  version: 3,
+  version: 4,
+  scope: payload.scope,
   generatedAt: payload.generatedAt,
-  core1to14: payload.stats,
-  optional15to17: calcStats(optList),
-  all: payload.statsAllWith15to17,
+  allFullBook: payload.stats,
+  ch15to17: calcStats(allCards.filter((c) => /第十[五六七]章/.test(c.chapter))),
   skippedDuplicates: skippedDup,
   realPapersCount: realPapers.length,
-  chaptersCore: [...new Set(coreList.map((c) => c.chapter))]
+  chapters: [...new Set(allCards.map((c) => c.chapter))]
 };
 fs.writeFileSync(path.join(dataDir, 'parse-report.json'), JSON.stringify(report, null, 2), 'utf8');
 
-console.log('=== Build XIGAI_DECK v3 OK ===');
+console.log('=== Build XIGAI_DECK v4 (Full Book 1-17) OK ===');
 console.log(JSON.stringify(report, null, 2));
