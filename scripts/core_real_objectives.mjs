@@ -1159,5 +1159,313 @@ export const REAL_AND_CURATED_OBJECTIVES = [
     answer: ['A', 'B', 'C', 'D'],
     explanation: '伟大建党精神 32 字：坚持真理、坚守理想，践行初心、担当使命，不怕牺牲、英勇斗争，对党忠诚、不负人民。全选 ABCD。',
     source: '15-17章高频多选'
+  },
+
+  // ==================== HOA / 深圳25秋真题 + 12月QQ群《大直街青年》增量精选（14单 + 3防串台多选） ====================
+  {
+    id: 'ORSZ01',
+    deck: 'objective',
+    chapter: '第一章 新时代中国特色社会主义',
+    examWeight: 1,
+    priorityTag: '25秋深区真题',
+    isMulti: false,
+    question: '下面关于新时代我国社会主要矛盾变化的说法，不正确的是（ ）。',
+    options: [
+      { key: 'A', text: '人民群众的需要呈现多样化、多层次、多方面的特点' },
+      { key: 'B', text: '不平衡是指发展不平衡，主要指区域、城乡、经济社会等发展不平衡' },
+      { key: 'C', text: '不充分是指发展不充分，发展质量和效益还不高' },
+      { key: 'D', text: '落后的社会生产依然是制约人民美好生活需要的主要因素' }
+    ],
+    answer: ['D'],
+    explanation: '2025秋哈工大（深圳）单选1原题。我国社会生产力水平总体上显著提高，更加突出的问题是发展不平衡不充分，已不再是“落后的社会生产”。',
+    source: 'HOA / 25秋深区真题'
+  },
+  {
+    id: 'ORSZ02',
+    deck: 'objective',
+    chapter: '导论 习思想总论',
+    examWeight: 1,
+    priorityTag: '25秋深区真题',
+    isMulti: false,
+    question: '下面不属于习近平新时代中国特色社会主义思想“六个必须坚持”内容的是（ ）。',
+    options: [
+      { key: 'A', text: '必须坚持自信自立' },
+      { key: 'B', text: '必须坚持守正创新' },
+      { key: 'C', text: '必须坚持胸怀家国' },
+      { key: 'D', text: '必须坚持系统观念' }
+    ],
+    answer: ['C'],
+    explanation: '2025秋哈工大（深圳）单选2原题。正确表述是“必须坚持胸怀天下”，不是“胸怀家国”！',
+    source: 'HOA / 25秋深区真题'
+  },
+  {
+    id: 'ORSZ03',
+    deck: 'objective',
+    chapter: '第二章 中国式现代化',
+    examWeight: 1,
+    priorityTag: '25秋深区真题',
+    isMulti: false,
+    question: '关于中国式现代化，下列表述不正确的是（ ）。',
+    options: [
+      { key: 'A', text: '中国式现代化走得通、行得稳，是强国建设、民族复兴的唯一正确道路' },
+      { key: 'B', text: '中国式现代化是中国共产党领导的社会主义现代化' },
+      { key: 'C', text: '中国式现代化是全体人民共同富裕的现代化' },
+      { key: 'D', text: '中国式现代化已经完全定型完备，不需要在实践中继续探索推进' }
+    ],
+    answer: ['D'],
+    explanation: '2025秋哈工大（深圳）单选3原题。中国式现代化是一项前无古人的开创性事业，仍需在实践中不断探索、守正创新。',
+    source: 'HOA / 25秋深区真题'
+  },
+  {
+    id: 'ORSZ08',
+    deck: 'objective',
+    chapter: '第六章 推动高质量发展',
+    examWeight: 1,
+    priorityTag: '25秋深区真题',
+    isMulti: false,
+    question: '关于加快构建新发展格局，下列说法正确的是（ ）。',
+    options: [
+      { key: 'A', text: '是应对外部冲击的临时权宜之计' },
+      { key: 'B', text: '是构建开放的国内国际双循环' },
+      { key: 'C', text: '是以国际大循环为主体的双循环' },
+      { key: 'D', text: '是封闭运行的国内单循环' }
+    ],
+    answer: ['B'],
+    explanation: '2025秋哈工大（深圳）单选8原题。新发展格局是立足中长期的战略决策，是以国内大循环为主体、开放的国内国际双循环。',
+    source: 'HOA / 25秋深区真题'
+  },
+  {
+    id: 'ORSZ09',
+    deck: 'objective',
+    chapter: '第九章 全面依法治国',
+    examWeight: 1,
+    priorityTag: '25秋深区真题',
+    isMulti: false,
+    question: '全面依法治国的首要任务是（ ）。',
+    options: [
+      { key: 'A', text: '坚持依宪治国、依宪执政' },
+      { key: 'B', text: '完善中国特色社会主义法律体系' },
+      { key: 'C', text: '推进公正司法' },
+      { key: 'D', text: '开展全民普法宣传' }
+    ],
+    answer: ['A'],
+    explanation: '2025秋哈工大（深圳）单选9原题。区分：全面依法治国总抓手=建设中国特色社会主义法治体系；首要任务=坚持依宪治国、依宪执政。',
+    source: 'HOA / 25秋深区真题'
+  },
+  {
+    id: 'ORSZ10',
+    deck: 'objective',
+    chapter: '第一章 新时代中国特色社会主义',
+    examWeight: 1,
+    priorityTag: '25秋深区真题',
+    isMulti: false,
+    question: '新时代中国特色社会主义建设的根本任务是（ ）。',
+    options: [
+      { key: 'A', text: '进一步解放和发展社会生产力' },
+      { key: 'B', text: '单纯追求经济总量增速第一' },
+      { key: 'C', text: '全面推行高福利分配制度' },
+      { key: 'D', text: '加快实施全面私有化改革' }
+    ],
+    answer: ['A'],
+    explanation: '2025秋哈工大（深圳）单选10原题。解放和发展社会生产力是社会主义的本质要求和根本任务。',
+    source: 'HOA / 25秋深区真题'
+  },
+  {
+    id: 'ORSZ11',
+    deck: 'objective',
+    chapter: '第十一章 保障和改善民生',
+    examWeight: 1,
+    priorityTag: '25秋深区真题',
+    isMulti: false,
+    question: '构建“共建共治共享”社会治理格局的核心在于（ ）。',
+    options: [
+      { key: 'A', text: '政府包办全部社会治理事务' },
+      { key: 'B', text: '社会多元主体共同参与治理' },
+      { key: 'C', text: '政府退出并由基层完全自发自治' },
+      { key: 'D', text: '完全依靠市场机制决定社会治理' }
+    ],
+    answer: ['B'],
+    explanation: '2025秋哈工大（深圳）单选11原题。共建共治共享的核心是党委领导、政府负责前提下的社会多元主体共同参与。',
+    source: 'HOA / 25秋深区真题'
+  },
+  {
+    id: 'ODZJ01',
+    deck: 'objective',
+    chapter: '第四章 坚持以人民为中心',
+    examWeight: 1,
+    priorityTag: '场景案例单选',
+    isMulti: false,
+    question: '某社区在老旧小区改造中，广泛征集并采纳推广居民提出的改造办法，这最直接体现了（ ）。',
+    options: [
+      { key: 'A', text: '发展依靠人民' },
+      { key: 'B', text: '发展成果由人民共享' },
+      { key: 'C', text: '收入分配平均化' },
+      { key: 'D', text: '基本公共服务均等化' }
+    ],
+    answer: ['A'],
+    explanation: '《大直街青年》2026备考宝典场景题：材料强调“谁想办法、谁参与实践”选发展依靠人民；强调“谁享受到改造成果”才选共享。',
+    source: '大直街青年2026备考宝典'
+  },
+  {
+    id: 'ODZJ02',
+    deck: 'objective',
+    chapter: '第六章 推动高质量发展',
+    examWeight: 1,
+    priorityTag: '易混概念单选',
+    isMulti: false,
+    question: '在我国社会主义基本经济制度中，在国民经济中发挥主导作用的是（ ）。',
+    options: [
+      { key: 'A', text: '民营经济' },
+      { key: 'B', text: '集体经济' },
+      { key: 'C', text: '国有经济' },
+      { key: 'D', text: '混合所有制经济' }
+    ],
+    answer: ['C'],
+    explanation: '高频防串台：公有制经济居“主体地位”，国有经济发挥“主导作用”（控制国民经济命脉）。',
+    source: '大直街青年2026备考宝典'
+  },
+  {
+    id: 'ODZJ03',
+    deck: 'objective',
+    chapter: '第八章 发展全过程人民民主',
+    examWeight: 1,
+    priorityTag: '场景案例单选',
+    isMulti: false,
+    question: '社区居民查看老旧小区改造经费公示，并要求居委会说明超支原因。这一过程最侧重全过程人民民主的哪个环节？（ ）',
+    options: [
+      { key: 'A', text: '民主监督' },
+      { key: 'B', text: '民主选举' },
+      { key: 'C', text: '民主决策' },
+      { key: 'D', text: '民主管理' }
+    ],
+    answer: ['A'],
+    explanation: '查看经费公示、追问超支原因属于对执行结果的民主监督；表决方案侧重民主决策。',
+    source: '大直街青年2026备考宝典'
+  },
+  {
+    id: 'ODZJ04',
+    deck: 'objective',
+    chapter: '第九章 全面依法治国',
+    examWeight: 1,
+    priorityTag: '易混概念单选',
+    isMulti: false,
+    question: '统筹法治国家、法治政府、法治社会一体建设，其中作为“主体”的是（ ）。',
+    options: [
+      { key: 'A', text: '法治社会' },
+      { key: 'B', text: '法治政府' },
+      { key: 'C', text: '法治国家' },
+      { key: 'D', text: '法治文化' }
+    ],
+    answer: ['B'],
+    explanation: '一对一速记：法治国家是“目标”，法治政府是“主体”（重点任务和主体工程），法治社会是“基础”。',
+    source: '大直街青年2026备考宝典'
+  },
+  {
+    id: 'ODZJ05',
+    deck: 'objective',
+    chapter: '第十一章 保障和改善民生',
+    examWeight: 1,
+    priorityTag: '场景案例单选',
+    isMulti: false,
+    question: '高校校友自愿捐款设立助学基金资助困难学生，这种收入分配方式主要属于（ ）。',
+    options: [
+      { key: 'A', text: '第三次分配' },
+      { key: 'B', text: '初次分配' },
+      { key: 'C', text: '再分配' },
+      { key: 'D', text: '按劳分配' }
+    ],
+    answer: ['A'],
+    explanation: '初次分配靠市场（工资/要素）；再分配靠政府（税收/社保/转移支付）；第三次分配靠自愿公益慈善捐赠。',
+    source: '大直街青年2026备考宝典'
+  },
+  {
+    id: 'ODZJ06',
+    deck: 'objective',
+    chapter: '第十五章 一国两制与祖国统一',
+    examWeight: 1,
+    priorityTag: '15章高频单选',
+    isMulti: false,
+    question: '香港、澳门特别行政区高度自治权的来源是（ ）。',
+    options: [
+      { key: 'A', text: '中央授权' },
+      { key: 'B', text: '特别行政区自行决定' },
+      { key: 'C', text: '国际条约授予' },
+      { key: 'D', text: '地方行业组织推举' }
+    ],
+    answer: ['A'],
+    explanation: '特别行政区高度自治权不是固有的，唯一来源是中央授权，必须依法行使并与中央全面管治权相统一。',
+    source: '大直街青年2026备考宝典'
+  },
+  {
+    id: 'ODZJ07',
+    deck: 'objective',
+    chapter: '第十六章 中国特色大国外交',
+    examWeight: 1,
+    priorityTag: '16章场景单选',
+    isMulti: false,
+    question: '倡导不同文明平等对话、交流互鉴，直接对应人类命运共同体“五世界”中的哪一图景？（ ）',
+    options: [
+      { key: 'A', text: '普遍安全' },
+      { key: 'B', text: '共同繁荣' },
+      { key: 'C', text: '清洁美丽' },
+      { key: 'D', text: '开放包容' }
+    ],
+    answer: ['D'],
+    explanation: '五世界一一对应：政治对话协商→持久和平；安全共建共享→普遍安全；经济合作共赢→共同繁荣；文化交流互鉴→开放包容；生态低碳→清洁美丽。',
+    source: '大直街青年2026备考宝典'
+  },
+  {
+    id: 'OMDZJ1',
+    deck: 'objective',
+    chapter: '第二章 中国式现代化',
+    examWeight: 1,
+    priorityTag: '超高能防串台多选',
+    isMulti: true,
+    question: '下列各项中，属于中国式现代化“本质要求”（九条）而非仅属于“五个中国特色”的是（ ）。',
+    options: [
+      { key: 'A', text: '实现高质量发展' },
+      { key: 'B', text: '走和平发展道路' },
+      { key: 'C', text: '丰富人民精神世界' },
+      { key: 'D', text: '促进人与自然和谐共生' }
+    ],
+    answer: ['A', 'C', 'D'],
+    explanation: '超经典防串台多选！“走和平发展道路”属于五个中国特色；“实现高质量发展”“丰富人民精神世界”“促进人与自然和谐共生”均在九条本质要求之列（注：人与自然和谐共生在两组里都有）。',
+    source: '大直街青年2026备考宝典'
+  },
+  {
+    id: 'OMDZJ2',
+    deck: 'objective',
+    chapter: '第九章 全面依法治国',
+    examWeight: 1,
+    priorityTag: '定语精准防坑多选',
+    isMulti: true,
+    question: '关于中国特色社会主义法治体系的五大子体系，下列定语搭配完全正确的是（ ）。',
+    options: [
+      { key: 'A', text: '高效的法治实施体系' },
+      { key: 'B', text: '严密的法治监督体系' },
+      { key: 'C', text: '完备的法治保障体系' },
+      { key: 'D', text: '完善的党内法规体系' }
+    ],
+    answer: ['A', 'B', 'D'],
+    explanation: '定语精准排雷：五大体系标准搭配为“完备的法律规范体系、高效的法治实施体系、严密的法治监督体系、有力的法治保障体系、完善的党内法规体系”。C项把“有力”错配成“完备”，必排除！',
+    source: '大直街青年2026备考宝典'
+  },
+  {
+    id: 'OMDZJ3',
+    deck: 'objective',
+    chapter: '第四章 坚持以人民为中心',
+    examWeight: 1,
+    priorityTag: '场景判断多选',
+    isMulti: true,
+    question: '下列材料事实中，可以直接用来论证“发展成果由人民共享”的是（ ）。',
+    options: [
+      { key: 'A', text: '政府与高校为困难家庭学生提供国家助学金' },
+      { key: 'B', text: '某制造企业更换新设备后单班产量提高 15%' },
+      { key: 'C', text: '地方为偏远乡镇开通基本医疗巡回服务专线' },
+      { key: 'D', text: '某科研团队申请了一项新型材料发明专利' }
+    ],
+    answer: ['A', 'C'],
+    explanation: '助学金与偏远乡镇基本医疗服务直接体现发展成果惠及群众；产量提高与专利申请体现创新与效率，本身未直接说明成果分配。',
+    source: '大直街青年2026备考宝典'
   }
 ];

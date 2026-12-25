@@ -1,24 +1,24 @@
 {
   "version": 4,
   "scope": "三区联考 · 整本书（导论 + 第 1–17 章）",
-  "generatedAt": "2026-12-25T16:02:54.438Z",
+  "generatedAt": "2026-12-25T16:27:10.429Z",
   "allFullBook": {
-    "total": 357,
-    "single": 144,
-    "multi": 112,
+    "total": 380,
+    "single": 158,
+    "multi": 115,
     "short": 26,
-    "analysis": 29,
-    "essay": 36,
-    "material": 10
+    "analysis": 32,
+    "essay": 38,
+    "material": 11
   },
   "ch15to17": {
-    "total": 58,
-    "single": 26,
+    "total": 63,
+    "single": 28,
     "multi": 13,
     "short": 6,
-    "analysis": 5,
+    "analysis": 7,
     "essay": 6,
-    "material": 2
+    "material": 3
   },
   "skippedDuplicates": 1,
   "realPapersCount": 3,
