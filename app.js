@@ -265,15 +265,15 @@
     return { total, mastered, wrong, seen, pct };
   }
 
-  function calcEstimated60Score() {
-    let score = 0;
-    for (const spec of DECK_SPECS) {
-      const st = calcDeckStats(spec.id);
-      if (st.total > 0) {
-        score += (st.mastered / st.total) * spec.examPts;
-      }
-    }
-    return score;
+  function calcOverallProgress() {
+    const qSt = calcDeckStats('all');
+    const fcs = getActiveFlashcards();
+    const fcTotal = fcs.length;
+    const fcMastered = fcs.filter((c) => state.flashMastered[c.id]).length;
+    const done = qSt.mastered + fcMastered;
+    const total = qSt.total + fcTotal;
+    const pct = total ? (done / total) * 100 : 0;
+    return { qSt, fcTotal, fcMastered, done, total, pct };
   }
 
   // ===== 视图切换 =====
@@ -327,14 +327,14 @@
   function renderHome() {
     ensureToday();
     populateChapterFilter();
-    const allSt = calcDeckStats('all');
-    const est = calcEstimated60Score();
+    const prog = calcOverallProgress();
+    const allSt = prog.qSt;
 
-    $('estScoreVal').textContent = est.toFixed(1);
-    $('estScoreBar').style.width = `${Math.min(100, (est / 60) * 100)}%`;
+    $('estScoreVal').textContent = `${prog.pct.toFixed(1)}%`;
+    $('estScoreBar').style.width = `${Math.min(100, prog.pct)}%`;
     $('todayCountVal').textContent = String(state.today.count || 0);
     $('wrongCountVal').textContent = String(allSt.wrong);
-    $('masteryText').textContent = `已标会 ${allSt.mastered} / ${allSt.total} 题（三区联考全书：导论 + 第 1–17 章）`;
+    $('masteryText').textContent = `刷题已会 ${allSt.mastered}/${allSt.total} · 翻卡已会 ${prog.fcMastered}/${prog.fcTotal}（导论 + 第 1–17 章）`;
 
     // 策略条
     const prof = STRATEGY_PROFILES[prefs.strategy] || STRATEGY_PROFILES.balanced;

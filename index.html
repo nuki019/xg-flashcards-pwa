@@ -40,14 +40,14 @@
 
     <!-- ==================== 视图 1：试卷总览（60分真题地图） ==================== -->
     <main id="view-home" class="view active">
-      <!-- 60 分卷面掌握度仪表盘 -->
+      <!-- 全书总复习进度仪表盘 -->
       <section class="hero-card">
         <div class="hero-top">
           <div>
             <div class="hero-kicker">一校三区联考（本部·威海·深圳）· 整本书导论+1–17章 · 期末闭卷 60 分</div>
             <div class="hero-score-row">
-              <span class="hero-score-num" id="estScoreVal">0.0</span>
-              <span class="hero-score-unit">/ 60 分 预估期末卷面</span>
+              <span class="hero-score-num" id="estScoreVal">0.0%</span>
+              <span class="hero-score-unit">全书复习进度</span>
             </div>
           </div>
           <div class="hero-pills">
@@ -55,11 +55,11 @@
             <span class="stat-pill warn">待清错题 <strong id="wrongCountVal">0</strong></span>
           </div>
         </div>
-        <div class="score-bar-track" aria-label="60分卷面掌握度">
+        <div class="score-bar-track" aria-label="全书复习进度">
           <div class="score-bar-fill" id="estScoreBar"></div>
         </div>
         <div class="hero-subrow">
-          <span id="masteryText">已标会 0 / 357 题（三区联考全书：导论 + 第 1–17 章）</span>
+          <span id="masteryText">刷题已会 0/357 · 翻卡已会 0/86（导论 + 第 1–17 章）</span>
           <button type="button" class="link-btn" id="quickWrongStartBtn">只刷错题 →</button>
         </div>
       </section>
