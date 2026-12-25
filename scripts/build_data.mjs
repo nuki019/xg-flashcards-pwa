@@ -12,6 +12,12 @@ import { SUBJECTIVE_CARDS } from './core_subjective_material.mjs';
 import { MATERIAL_CARDS } from './core_materials.mjs';
 import { ANALYSIS_CARDS } from './core_analysis.mjs';
 import { REAL_AND_CURATED_OBJECTIVES } from './core_real_objectives.mjs';
+import {
+  CHAPTER_BOOST_OBJECTIVES,
+  CHAPTER_BOOST_SHORTS,
+  CHAPTER_BOOST_ANALYSIS,
+  CHAPTER_BOOST_ESSAYS,
+} from './core_chapter_boost.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, '..');
@@ -47,8 +53,8 @@ function pushCard(card) {
   return true;
 }
 
-// 1. 简答题专属卡组（3 分原话精准默写：导论 + 第 1–17 章全书 26 题）
-for (const c of SHORT_ANSWER_CARDS) {
+// 1. 简答题专属卡组（3 分原话精准默写：导论 + 第 1–17 章）
+for (const c of [...SHORT_ANSWER_CARDS, ...CHAPTER_BOOST_SHORTS]) {
   pushCard({ ...c, deck: 'short', optional15to17: false });
 }
 
@@ -69,7 +75,7 @@ function scaleRubricTo5(rubric) {
 }
 
 const MOVED_TO_SHORT = new Set(['S001', 'S002', 'S004', 'S013', 'S029', 'S030']);
-for (const c of SUBJECTIVE_CARDS) {
+for (const c of [...SUBJECTIVE_CARDS, ...CHAPTER_BOOST_ESSAYS]) {
   if (MOVED_TO_SHORT.has(c.id)) continue;
   pushCard({
     ...c,
@@ -96,7 +102,7 @@ function inferTrapType(card) {
   return '关系割裂 / 以偏概全';
 }
 
-for (const c of ANALYSIS_CARDS) {
+for (const c of [...ANALYSIS_CARDS, ...CHAPTER_BOOST_ANALYSIS]) {
   pushCard({
     ...c,
     deck: 'analysis',
@@ -110,8 +116,8 @@ for (const c of ANALYSIS_CARDS) {
   });
 }
 
-// 5. 核心真题单选 & 多选（含 15–17 章补强多选与深区真题单选）
-for (const c of REAL_AND_CURATED_OBJECTIVES) {
+// 5. 核心真题单选 & 多选（含薄弱章补强单多选）
+for (const c of [...REAL_AND_CURATED_OBJECTIVES, ...CHAPTER_BOOST_OBJECTIVES]) {
   const isMulti = Boolean(c.isMulti);
   pushCard({
     ...c,
@@ -122,11 +128,9 @@ for (const c of REAL_AND_CURATED_OBJECTIVES) {
   });
 }
 
-// 6. 并入精选全书（1–17 章）高频单选
+// 6. 并入精选全书（导论 + 第 1–17 章）全部高频单选（取消旧 98 题上限，释放第 13–14 章单选）
 let sIdx = 1;
-let sCoreAdded = 0;
 for (const item of pool.singles) {
-  if (!item.optional15to17 && sCoreAdded >= 98) continue;
   const id = item.optional15to17
     ? `OS15_${String(sIdx++).padStart(2, '0')}`
     : `OS${String(sIdx++).padStart(3, '0')}`;
@@ -136,7 +140,7 @@ for (const item of pool.singles) {
       .filter(Boolean)
   )];
   const promotedMulti = normAnswer.length > 1;
-  const ok = pushCard({
+  pushCard({
     id,
     deck: promotedMulti ? 'multi' : 'single',
     chapter: item.chapter,
@@ -150,23 +154,18 @@ for (const item of pool.singles) {
     explanation: item.explanation || '',
     source: item.source
   });
-  if (ok && !item.optional15to17) sCoreAdded++;
 }
 
-// 7. 并入精选 1-14 章高频多选（每章最多 6 题，与真题多选组成 100 题高纯度多选防坑库）
+// 7. 并入精选全书高频多选（取消旧每章 6 题上限）
 let mIdx = 1;
-const multiByChCount = {};
 for (const item of pool.multis) {
-  const ch = item.chapter;
-  multiByChCount[ch] = multiByChCount[ch] || 0;
-  if (multiByChCount[ch] >= 6) continue;
   const id = `OM${String(mIdx++).padStart(3, '0')}`;
   const normAnswer = [...new Set(
     (Array.isArray(item.answer) ? item.answer : [item.answer])
       .flatMap((a) => String(a || '').toUpperCase().replace(/[^A-D]/g, '').split(''))
       .filter(Boolean)
   )];
-  const ok = pushCard({
+  pushCard({
     id,
     deck: 'multi',
     chapter: item.chapter,
@@ -180,7 +179,6 @@ for (const item of pool.multis) {
     explanation: item.explanation || '',
     source: item.source
   });
-  if (ok) multiByChCount[ch]++;
 }
 
 // 8. 严格 SSOT 数据质量断言（含分值求和、无脏编号、无合并 E 项、无单字关键词）

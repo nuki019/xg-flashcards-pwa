@@ -92,13 +92,14 @@
 
       <div class="fc-status-bar">
         <div class="fc-status-left">
-          <span class="fc-counter" id="fcCounter">1/90</span>
-          <span class="fc-mastered-pill" id="fcMasteredPill">会 0/90</span>
+          <select id="fcChapterFilter" class="fc-ch-select" aria-label="翻卡按章筛选"></select>
+          <span class="fc-counter" id="fcCounter">1/191</span>
+          <span class="fc-mastered-pill" id="fcMasteredPill">会 0/191</span>
         </div>
         <div class="fc-status-right">
           <label class="fc-mini-toggle" title="仅刷未记住的卡片">
             <input type="checkbox" id="fcUnmasteredOnly" />
-            <span>仅未会</span>
+            <span>未会</span>
           </label>
           <button type="button" class="fc-mini-btn" id="fcShuffleBtn" title="乱序洗牌">🔀</button>
           <button type="button" class="fc-mini-btn" id="fcResetGroupBtn" title="重置本组进度">↺</button>
@@ -299,8 +300,7 @@
     <main id="view-mock" class="view">
       <section id="mockLobby" class="mock-lobby">
         <div class="card">
-          <h2 class="sec-title">60 分闭卷仿真模考（120 分钟）</h2>
-          <p class="sec-desc">10单 + 8多 + 2辨析 + 2简答 + 3论述 + 1材料双问，覆盖导论至第 17 章。</p>
+          <h2 class="sec-title">60 分闭卷仿真模考 · 120 分钟</h2>
           <div id="mockPaperList" class="paper-list"></div>
         </div>
       </section>
@@ -402,7 +402,7 @@
           <span>单选答对后自动切下一题</span>
           <input type="checkbox" id="autoNextToggle" />
         </label>
-        <div class="settings-info">三区联考全书范围：导论 + 第 1–17 章（391 题 + 90 张翻卡）</div>
+        <div class="settings-info">三区联考全书范围：导论 + 第 1–17 章（499 题 + 191 张翻卡）</div>
       </div>
       <div class="divider-line"></div>
       <div class="ctrl-footer">

@@ -165,6 +165,7 @@
 
   // 3D 翻卡闪卡状态
   let fcGroup = 'all';
+  let fcChapter = 'all';
   let fcUnmasteredOnly = false;
   let fcQueue = [];
   let fcIdx = 0;
@@ -267,7 +268,19 @@
   function autoResizeTextarea(ta) {
     if (!ta) return;
     ta.style.height = 'auto';
-    ta.style.height = `${Math.max(ta.scrollHeight, 118)}px`;
+    const maxH = Math.round(window.innerHeight * 0.42);
+    ta.style.height = `${Math.min(Math.max(ta.scrollHeight, 118), Math.max(maxH, 200))}px`;
+  }
+
+  function keepStemVisibleOnFocus(ta, stemEl) {
+    if (!ta || !stemEl) return;
+    ta.addEventListener('focus', () => {
+      setTimeout(() => {
+        if (stemEl && !stemEl.hidden) {
+          stemEl.scrollIntoView({ block: 'start', behavior: 'smooth' });
+        }
+      }, 120);
+    });
   }
 
   function calcDeckStats(deckId) {
@@ -307,6 +320,7 @@
       return;
     }
     activeView = viewName;
+    document.body.classList.toggle('focus-mode', viewName === 'study' || viewName === 'mock');
     document.querySelectorAll('.view').forEach((v) => v.classList.remove('active'));
     const target = $(`view-${viewName}`);
     if (target) target.classList.add('active');
@@ -391,14 +405,33 @@
     $('autoNextToggle').checked = Boolean(prefs.autoNextOnCorrect);
   }
 
-  // ===== 视图 2：一级核心页「🃏 正反面 3D 翻卡闪卡」 =====
-  function getGroupFlashcards(groupId = fcGroup) {
-    const active = getActiveFlashcards();
-    return groupId === 'all' ? active : active.filter((c) => c.group === groupId);
+  // ===== 视图 2：一级核心页「🃏 正反面 3D 翻卡闪卡（支持专题 + 按章双筛选）」 =====
+  function getGroupFlashcards(groupId = fcGroup, chapterId = fcChapter) {
+    let active = getActiveFlashcards();
+    if (groupId !== 'all') active = active.filter((c) => c.group === groupId);
+    if (chapterId !== 'all') active = active.filter((c) => c.chapter === chapterId);
+    return active;
+  }
+
+  function populateFcChapterFilter() {
+    const sel = $('fcChapterFilter');
+    if (!sel) return;
+    const allFcs = getActiveFlashcards();
+    const chapters = [...new Set(allFcs.map((c) => c.chapter).filter(Boolean))]
+      .sort((a, b) => chapterRank(a) - chapterRank(b));
+    const prev = fcChapter;
+    sel.innerHTML = `<option value="all">全部章节 (${allFcs.length})</option>` +
+      chapters.map((ch) => {
+        const cnt = allFcs.filter((c) => c.chapter === ch).length;
+        const label = ch === '跨章考场语料' ? '考场语料' : shortChapterName(ch);
+        return `<option value="${escapeHtml(ch)}">${escapeHtml(label)} (${cnt})</option>`;
+      }).join('');
+    sel.value = chapters.includes(prev) ? prev : 'all';
+    fcChapter = sel.value;
   }
 
   function rebuildFlashQueue(shuffle = false) {
-    let list = getGroupFlashcards(fcGroup);
+    let list = getGroupFlashcards(fcGroup, fcChapter);
     if (fcUnmasteredOnly) {
       list = list.filter((c) => !state.flashMastered[c.id]);
     }
@@ -414,17 +447,18 @@
   }
 
   function renderFlashcards() {
+    populateFcChapterFilter();
     const groups = getActiveFcGroups();
     if (!groups.some((g) => g.id === fcGroup)) {
       fcGroup = 'all';
       rebuildFlashQueue(false);
     }
 
-    // 分组标签
+    // 分组标签（计数随当前所选章节同步更新）
     const tabsEl = $('fcGroupTabs');
     tabsEl.innerHTML = '';
     for (const g of groups) {
-      const cnt = getGroupFlashcards(g.id).length;
+      const cnt = getGroupFlashcards(g.id, fcChapter).length;
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = `conf-tab${g.id === fcGroup ? ' active' : ''}`;
@@ -438,7 +472,7 @@
       tabsEl.appendChild(btn);
     }
 
-    const groupAll = getGroupFlashcards(fcGroup);
+    const groupAll = getGroupFlashcards(fcGroup, fcChapter);
     const masteredCnt = groupAll.filter((c) => state.flashMastered[c.id]).length;
     const pct = groupAll.length ? Math.round((masteredCnt / groupAll.length) * 100) : 0;
 
@@ -451,10 +485,12 @@
 
     if (!fcQueue.length) {
       $('fcCounter').textContent = '0/0';
-      $('fcFrontGroup').textContent = '🎉 全部完成';
-      $('fcFrontTag').textContent = '已清空';
+      $('fcFrontGroup').textContent = groupAll.length === 0 ? '暂无卡片' : '🎉 全部完成';
+      $('fcFrontTag').textContent = groupAll.length === 0 ? '换筛选项' : '已清空';
       $('fcFrontId').textContent = '';
-      $('fcFrontText').textContent = '本组闪卡已全部标记为「已记住」！点击右上角「↺」或取消「仅未会」可再过一遍。';
+      $('fcFrontText').textContent = groupAll.length === 0
+        ? '当前专题与章节组合下没有闪卡，请点左上角「全部混刷」查看本章全部闪卡！'
+        : '本组闪卡已全部标记为「已记住」！点击右上角「↺」或取消「未会」可再过一遍。';
       $('fcBackTag').textContent = '';
       $('fcBackId').textContent = '';
       $('fcBackText').textContent = '可以切到「📝 刷题」或「🎯 模考」实战检验！';
@@ -469,8 +505,8 @@
     const isMastered = Boolean(state.flashMastered[fc.id]);
 
     $('fcCounter').textContent = `${fcIdx + 1}/${fcQueue.length}`;
-    $('fcFrontGroup').textContent = gMeta ? gMeta.short : fc.group;
-    $('fcFrontTag').textContent = isMastered ? `✓ 已记住 · ${fc.tag}` : fc.tag;
+    $('fcFrontGroup').textContent = fc.chapter && fc.chapter !== '跨章考场语料' ? shortChapterName(fc.chapter) : (gMeta ? gMeta.short : fc.group);
+    $('fcFrontTag').textContent = isMastered ? `✓ 已会 · ${fc.tag}` : fc.tag;
     $('fcFrontId').textContent = `#${fc.id}`;
     $('fcFrontText').textContent = fc.front;
 
@@ -1105,6 +1141,8 @@
       container.appendChild(box);
 
       const ta = box.querySelector(`#matSubInput_${idx}`);
+      const promptEl = box.querySelector('.sub-q-prompt');
+      keepStemVisibleOnFocus(ta, promptEl);
       ta.addEventListener('input', () => {
         autoResizeTextarea(ta);
         tab.classList.toggle('filled', ta.value.trim().length > 0);
@@ -1363,14 +1401,15 @@
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'paper-btn';
-      btn.innerHTML = `<strong>📜 ${escapeHtml(p.name)}</strong><span>${escapeHtml(p.desc)}</span>`;
+      const shortName = p.name.split('·')[0].trim();
+      btn.innerHTML = `<strong>📜 ${escapeHtml(shortName)}</strong><span>60分闭卷 · 27题</span>`;
       btn.addEventListener('click', () => startMockExam(p));
       list.appendChild(btn);
     }
     const rndBtn = document.createElement('button');
     rndBtn.type = 'button';
     rndBtn.className = 'paper-btn';
-    rndBtn.innerHTML = `<strong>🎲 26秋三区联考 60 分整本书随机模考</strong><span>从导论至第 17 章全书随机抽卷：10单(10)+8多(8)+2辨(6)+2简(6)+3论(15)+1材料双问(15)</span>`;
+    rndBtn.innerHTML = `<strong>🎲 整本书随机模考</strong><span>导论–第17章 · 60分</span>`;
     rndBtn.addEventListener('click', () => startMockExam(null));
     list.appendChild(rndBtn);
   }
@@ -1479,6 +1518,9 @@
       }
       b.addEventListener('click', () => { mockSession.idx = i; saveMockSession(); renderMockQuestion(); });
       strip.appendChild(b);
+      if (i === mockSession.idx) {
+        requestAnimationFrame(() => b.scrollIntoView({ inline: 'center', block: 'nearest' }));
+      }
     });
   }
 
@@ -1487,13 +1529,13 @@
     renderMockStrip();
     const i = mockSession.idx;
     const q = mockSession.questions[i];
-    $('mockPosLabel').textContent = `${i + 1} / ${mockSession.questions.length}（${q.label} · ${q.maxScore}分）`;
+    $('mockPosLabel').textContent = `${i + 1} / ${mockSession.questions.length}`;
 
     const cardEl = $('mockQCard');
     let html = `
       <div class="q-tags-row">
         <span class="badge type-badge">${escapeHtml(q.label)} · ${q.maxScore}分</span>
-        <span class="badge ch-badge">${escapeHtml(q.card.chapter)}</span>
+        <span class="badge ch-badge">${escapeHtml(shortChapterName(q.card.chapter))}</span>
         <span class="q-id-tag">#${q.card.id}</span>
       </div>
     `;
@@ -1501,14 +1543,14 @@
     if (q.section === 'material' && q.card.material) {
       html += `
         <details class="material-box" open>
-          <summary>📄 背景材料</summary>
+          <summary>📄 背景材料（点此折叠）</summary>
           <div class="material-text">${escapeHtml(q.card.material)}</div>
         </details>
       `;
     }
 
     const promptText = q.subQ ? q.subQ.question : q.card.question;
-    html += `<h3 class="q-title">${escapeHtml(promptText)}</h3>`;
+    html += `<h3 class="q-title" id="mockQTitle">${escapeHtml(promptText)}</h3>`;
 
     if (q.section === 'single' || q.section === 'multi') {
       const picked = mockSession.answers[i] instanceof Set ? mockSession.answers[i] : new Set();
@@ -1537,11 +1579,11 @@
     } else {
       const val = typeof mockSession.answers[i] === 'string' ? mockSession.answers[i] : '';
       const ph = q.section === 'short'
-        ? '简答题（3分）：精准默写核心定义/原话即可满分...'
+        ? '默写核心原话...'
         : q.section === 'analysis'
-          ? '辨析题（3分）：① 亮明定性 → ② 拆解 A/B 关系 → ③ 给出统筹做法...'
-          : '输入作答要点（交卷后自动按采分点估分）...';
-      html += `<textarea class="mock-textarea" id="mockTa" rows="${q.section === 'short' ? 3 : 5}" placeholder="${ph}" ${mockSession.submitted ? 'readonly' : ''}>${escapeHtml(val)}</textarea>`;
+          ? '①判对错 ②拆关系 ③给做法...'
+          : '分条输入要点...';
+      html += `<textarea class="mock-textarea" id="mockTa" rows="${q.section === 'short' ? 4 : 6}" placeholder="${ph}" ${mockSession.submitted ? 'readonly' : ''}>${escapeHtml(val)}</textarea>`;
 
       if (mockSession.submitted) {
         const got = mockSession.report.perQ[i] || 0;
@@ -1583,8 +1625,10 @@
       });
       const ta = $('mockTa');
       if (ta) {
+        keepStemVisibleOnFocus(ta, $('mockQTitle'));
         ta.addEventListener('input', () => {
           mockSession.answers[i] = ta.value;
+          autoResizeTextarea(ta);
           saveMockSession();
           renderMockStrip();
         });
@@ -1698,6 +1742,7 @@
         btn.addEventListener('click', () => {
           closeModal('searchModal');
           fcGroup = 'all';
+          fcChapter = 'all';
           fcUnmasteredOnly = false;
           rebuildFlashQueue(false);
           const pos = fcQueue.findIndex((x) => x.id === fc.id);
@@ -1787,9 +1832,11 @@
     });
     $('matYouthBtn').addEventListener('click', () => openModal('youthModal'));
 
-    // 主观题输入框自动随内容增高
+    // 主观题输入框自动随内容增高 + 聚焦时保证题干在软键盘上方可见
     ['shortUserInput', 'anaUserInput', 'essayUserInput'].forEach((id) => {
-      $(id).addEventListener('input', (e) => autoResizeTextarea(e.target));
+      const el = $(id);
+      keepStemVisibleOnFocus(el, $('qTitle'));
+      el.addEventListener('input', (e) => autoResizeTextarea(e.target));
     });
 
     // 筛选与开关
@@ -1842,18 +1889,24 @@
       renderFlashcards();
       showToast('已乱序洗牌', 1000);
     });
+    $('fcChapterFilter').addEventListener('change', (e) => {
+      fcChapter = e.target.value;
+      if (fcChapter !== 'all') fcGroup = 'all';
+      rebuildFlashQueue(false);
+      renderFlashcards();
+    });
     $('fcUnmasteredOnly').addEventListener('change', (e) => {
       fcUnmasteredOnly = e.target.checked;
       rebuildFlashQueue(false);
       renderFlashcards();
     });
     $('fcResetGroupBtn').addEventListener('click', () => {
-      if (!confirm('确定重置当前分组的翻卡记忆进度吗？')) return;
-      for (const c of getGroupFlashcards(fcGroup)) delete state.flashMastered[c.id];
+      if (!confirm('确定重置当前筛选范围的翻卡记忆进度吗？')) return;
+      for (const c of getGroupFlashcards(fcGroup, fcChapter)) delete state.flashMastered[c.id];
       saveState();
       rebuildFlashQueue(false);
       renderFlashcards();
-      showToast('已重置本组翻卡进度');
+      showToast('已重置当前范围翻卡进度');
     });
 
     // 翻卡键盘快捷键（仅在翻卡视图且未聚焦输入框时生效）
