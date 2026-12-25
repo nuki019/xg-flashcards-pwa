@@ -3,18 +3,18 @@
 // 全部题目严格依据 23 版统编教材与 2026 秋官方提纲编写，所有采分点权重与关键词满足 SSOT 断言
 
 export const CHAPTER_BOOST_OBJECTIVES = [
-  // ==================== 导论（+6单 +1多） ====================
+  // ==================== 导论（+6单 +1多，零重题） ====================
   {
     id: 'OB001', isMulti: false, chapter: '导论 习思想总论', priorityTag: '导论核心',
-    question: '在习近平新时代中国特色社会主义思想科学体系中，最为核心关键的组成部分、堪称“四梁八柱”的是（　）。',
+    question: '马克思主义中国化时代化的第一次历史性飞跃创立的理论成果是（　）。',
     options: [
-      { key: 'A', text: '“十个明确”' },
-      { key: 'B', text: '“十四个坚持”' },
-      { key: 'C', text: '“十三个方面成就”' },
-      { key: 'D', text: '“六个必须坚持”' }
+      { key: 'A', text: '邓小平理论' },
+      { key: 'B', text: '毛泽东思想' },
+      { key: 'C', text: '科学发展观' },
+      { key: 'D', text: '“三个代表”重要思想' }
     ],
-    answer: ['A'],
-    explanation: '“十个明确”是习近平新时代中国特色社会主义思想最为核心关键的组成部分，是支撑该思想的“四梁八柱”。',
+    answer: ['B'],
+    explanation: '毛泽东思想是马克思主义中国化时代化的第一次历史性飞跃；中特理论体系实现新的飞跃；习思想实现新的飞跃。',
     source: '23版统编教材导论'
   },
   {
@@ -22,11 +22,11 @@ export const CHAPTER_BOOST_OBJECTIVES = [
     question: '实现中华民族伟大复兴中国梦的“路线图”和“方法论”指的是（　）。',
     options: [
       { key: 'A', text: '“十个明确”' },
-      { key: 'B', text: '“十四个坚持”' },
-      { key: 'C', text: '“五个必由之路”' },
+      { key: 'B', text: '“五个必由之路”' },
+      { key: 'C', text: '“十四个坚持”' },
       { key: 'D', text: '“三个务必”' }
     ],
-    answer: ['B'],
+    answer: ['C'],
     explanation: '“十四个坚持”是新时代坚持和发展中国特色社会主义的基本方略，是实现中国梦的“路线图”和“方法论”。',
     source: '23版统编教材导论'
   },
@@ -36,50 +36,50 @@ export const CHAPTER_BOOST_OBJECTIVES = [
     options: [
       { key: 'A', text: '十八届六中全会' },
       { key: 'B', text: '十九大' },
-      { key: 'C', text: '十九届六中全会' },
-      { key: 'D', text: '二十大' }
+      { key: 'C', text: '二十大' },
+      { key: 'D', text: '十九届六中全会' }
     ],
-    answer: ['C'],
+    answer: ['D'],
     explanation: '党的十九届六中全会通过《中共中央关于党的百年奋斗重大成就和历史经验的决议》，正式提出“两个确立”。',
     source: '23版统编教材导论'
   },
   {
     id: 'OB004', isMulti: false, chapter: '导论 习思想总论', priorityTag: '导论核心',
-    question: '党的二十大概括提出的“六个必须坚持”，集中体现了习近平新时代中国特色社会主义思想的（　）。',
+    question: '“六个必须坚持”中，体现我们党根本政治立场、居于首位的是（　）。',
     options: [
-      { key: 'A', text: '世界观和方法论' },
-      { key: 'B', text: '战略布局和总体布局' },
-      { key: 'C', text: '基本路线和基本纲领' },
-      { key: 'D', text: '阶段目标和远景规划' }
+      { key: 'A', text: '必须坚持人民至上' },
+      { key: 'B', text: '必须坚持自信自立' },
+      { key: 'C', text: '必须坚持问题导向' },
+      { key: 'D', text: '必须坚持胸怀天下' }
     ],
     answer: ['A'],
-    explanation: '“六个必须坚持”是贯穿习思想的世界观、方法论和立场观点方法。',
+    explanation: '“六个必须坚持”首位即“必须坚持人民至上”，人民性是马克思主义的本质属性。',
     source: '23版统编教材导论'
   },
   {
     id: 'OB005', isMulti: false, chapter: '导论 习思想总论', priorityTag: '导论核心',
-    question: '习近平新时代中国特色社会主义思想创立的时代背景，概括为胸怀“两个大局”，具体是指中华民族伟大复兴战略全局和（　）。',
+    question: '把习近平新时代中国特色社会主义思想确立为党必须长期坚持的指导思想并写入党章是在（　）。',
     options: [
-      { key: 'A', text: '世界百年未有之大变局' },
-      { key: 'B', text: '全球经济一体化新格局' },
-      { key: 'C', text: '新一轮科技革命和产业变革' },
-      { key: 'D', text: '多极化与单极化博弈大局' }
+      { key: 'A', text: '党的十八大' },
+      { key: 'B', text: '党的十八届三中全会' },
+      { key: 'C', text: '党的十九大' },
+      { key: 'D', text: '党的二十大' }
     ],
-    answer: ['A'],
-    explanation: '“两个大局”即中华民族伟大复兴战略全局与世界百年未有之大变局。',
+    answer: ['C'],
+    explanation: '党的十九大把习近平新时代中国特色社会主义思想确立为党必须长期坚持的指导思想并庄严写入党章。',
     source: '23版统编教材导论'
   },
   {
     id: 'OB006', isMulti: false, chapter: '导论 习思想总论', priorityTag: '导论高频',
-    question: '我们党开辟马克思主义中国化时代化新境界，必须坚持“两个结合”，其中“第二个结合”是把马克思主义基本原理同（　）相结合。',
+    question: '经过不懈努力，我们党找到了跳出治乱兴衰历史周期率的“第二个答案”，这就是（　）。',
     options: [
-      { key: 'A', text: '中国具体实际' },
-      { key: 'B', text: '中华优秀传统文化' },
-      { key: 'C', text: '中国古代全部传统思想' },
-      { key: 'D', text: '世界各国现代文明成果' }
+      { key: 'A', text: '对外开放' },
+      { key: 'B', text: '自我革命' },
+      { key: 'C', text: '多党轮替' },
+      { key: 'D', text: '经济增长' }
     ],
     answer: ['B'],
-    explanation: '“第二个结合”是同中华优秀传统文化相结合，切勿漏掉“优秀”二字。',
+    explanation: '第一个答案是让人民来监督政府（人民民主），第二个答案是党的自我革命。',
     source: '23版统编教材导论'
   },
   {
@@ -112,43 +112,43 @@ export const CHAPTER_BOOST_OBJECTIVES = [
   },
   {
     id: 'OBM03', isMulti: true, chapter: '第一章 新时代中国特色社会主义', priorityTag: '第1章多选',
-    question: '中国特色社会主义进入新时代后，虽然我国社会主要矛盾发生了转化，但“两个没有变”指的是（　）。',
+    question: '中国特色社会主义进入新时代后，关于我国社会主要矛盾转化后的“变与不变”及实践要求，下列表述正确的有（　）。',
     options: [
       { key: 'A', text: '我国仍处于并将长期处于社会主义初级阶段的基本国情没有变' },
       { key: 'B', text: '我国是世界最大发展中国家的国际地位没有变' },
       { key: 'C', text: '我国生产力总体落后的状况没有发生任何变化' },
-      { key: 'D', text: '党在社会主义初级阶段的基本路线必须牢牢坚持' }
+      { key: 'D', text: '必须牢牢坚持党在社会主义初级阶段的基本路线' }
     ],
     answer: ['A', 'B', 'D'],
-    explanation: '我国社会生产力水平总体上已显著提高，C项表述绝对化错误；基本国情、国际地位没有变，须继续坚持党的基本路线。',
+    explanation: '我国社会生产力水平总体上已显著提高，C项绝对化错误；“两个没有变”指基本国情与国际地位没变，并要求继续牢牢坚持党的基本路线。',
     source: '23版统编教材第1章'
   },
 
-  // ==================== 第三章（+4单 +2多） ====================
+  // ==================== 第三章（+4单 +2多，零重题） ====================
   {
     id: 'OB007', isMulti: false, chapter: '第三章 坚持党的全面领导', priorityTag: '第3章核心',
     question: '在我国国家治理制度体系中，处于“根本领导制度”地位的是（　）。',
     options: [
       { key: 'A', text: '人民代表大会制度' },
-      { key: 'B', text: '党的领导制度' },
-      { key: 'C', text: '社会主义市场经济体制' },
-      { key: 'D', text: '民族区域自治制度' }
+      { key: 'B', text: '社会主义市场经济体制' },
+      { key: 'C', text: '民族区域自治制度' },
+      { key: 'D', text: '党的领导制度' }
     ],
-    answer: ['B'],
+    answer: ['D'],
     explanation: '党的领导制度是我国的根本领导制度；人民代表大会制度是根本政治制度；社会主义制度是根本制度。',
     source: '23版统编教材第3章'
   },
   {
     id: 'OB008', isMulti: false, chapter: '第三章 坚持党的全面领导', priorityTag: '第3章核心',
-    question: '我们党的根本组织原则和领导制度是（　）。',
+    question: '坚定维护党中央权威和集中统一领导，广大党员干部必须不断提高政治判断力、政治领悟力和（　）。',
     options: [
-      { key: 'A', text: '民主集中制' },
-      { key: 'B', text: '首长负责制' },
-      { key: 'C', text: '多党合作制' },
-      { key: 'D', text: '议行合一制' }
+      { key: 'A', text: '政治执行力' },
+      { key: 'B', text: '行政审批力' },
+      { key: 'C', text: '市场融资力' },
+      { key: 'D', text: '舆论炒作力' }
     ],
     answer: ['A'],
-    explanation: '民主集中制是我们党的根本组织原则和领导制度，是马克思主义政党区别于其他政党的重要标志。',
+    explanation: '政治“三力”即政治判断力、政治领悟力、政治执行力。',
     source: '23版统编教材第3章'
   },
   {
@@ -156,11 +156,11 @@ export const CHAPTER_BOOST_OBJECTIVES = [
     question: '在党的各项纪律中，最重要、最根本、最关键的纪律是（　）。',
     options: [
       { key: 'A', text: '组织纪律' },
-      { key: 'B', text: '政治纪律' },
-      { key: 'C', text: '廉洁纪律' },
+      { key: 'B', text: '廉洁纪律' },
+      { key: 'C', text: '政治纪律' },
       { key: 'D', text: '工作纪律' }
     ],
-    answer: ['B'],
+    answer: ['C'],
     explanation: '政治纪律是最重要、最根本、最关键的纪律，遵守党的政治纪律是遵守党的全部纪律的重要基础。',
     source: '23版统编教材第3章'
   },
@@ -169,11 +169,11 @@ export const CHAPTER_BOOST_OBJECTIVES = [
     question: '新的历史条件下，中国共产党执政的基本方式是（　）。',
     options: [
       { key: 'A', text: '科学执政' },
-      { key: 'B', text: '民主执政' },
-      { key: 'C', text: '依法执政' },
+      { key: 'B', text: '依法执政' },
+      { key: 'C', text: '民主执政' },
       { key: 'D', text: '依德执政' }
     ],
-    answer: ['C'],
+    answer: ['B'],
     explanation: '依法执政是新的历史条件下党执政的基本方式，党在宪法和法律范围内活动。',
     source: '23版统编教材第3章'
   },
@@ -192,15 +192,15 @@ export const CHAPTER_BOOST_OBJECTIVES = [
   },
   {
     id: 'OBM05', isMulti: true, chapter: '第三章 坚持党的全面领导', priorityTag: '第3章多选',
-    question: '坚决维护党中央权威和集中统一领导，全党必须不断增强的“四个意识”包括（　）。',
+    question: '不断改善党的领导方式和执政方式，必须全面提升哪三种执政水平？（　）',
     options: [
-      { key: 'A', text: '政治意识' },
-      { key: 'B', text: '大局意识' },
-      { key: 'C', text: '核心意识' },
-      { key: 'D', text: '看齐意识' }
+      { key: 'A', text: '科学执政' },
+      { key: 'B', text: '民主执政' },
+      { key: 'C', text: '依法执政' },
+      { key: 'D', text: '人治执政' }
     ],
-    answer: ['A', 'B', 'C', 'D'],
-    explanation: '“四个意识”即政治意识、大局意识、核心意识、看齐意识。',
+    answer: ['A', 'B', 'C'],
+    explanation: '坚持科学执政、民主执政、依法执政，坚决反对以言代法、以权压法的“人治”。',
     source: '23版统编教材第3章'
   },
 
@@ -210,11 +210,11 @@ export const CHAPTER_BOOST_OBJECTIVES = [
     question: '新时代全面深化改革的出发点和落脚点是（　）。',
     options: [
       { key: 'A', text: '扩大进出口贸易总额' },
-      { key: 'B', text: '促进社会公平正义、增进人民福祉' },
-      { key: 'C', text: '全面推行私有化改革' },
-      { key: 'D', text: '单纯追求GDP高速增长' }
+      { key: 'B', text: '全面推行私有化改革' },
+      { key: 'C', text: '单纯追求GDP高速增长' },
+      { key: 'D', text: '促进社会公平正义、增进人民福祉' }
     ],
-    answer: ['B'],
+    answer: ['D'],
     explanation: '全面深化改革必须以促进社会公平正义、增进人民福祉为出发点和落脚点。',
     source: '23版统编教材第5章'
   },
@@ -222,12 +222,12 @@ export const CHAPTER_BOOST_OBJECTIVES = [
     id: 'OB012', isMulti: false, chapter: '第五章 全面深化改革开放', priorityTag: '第5章核心',
     question: '党的二十届三中全会强调，进一步全面深化改革要以（　）为牵引。',
     options: [
-      { key: 'A', text: '经济体制改革' },
-      { key: 'B', text: '文化体制改革' },
+      { key: 'A', text: '文化体制改革' },
+      { key: 'B', text: '经济体制改革' },
       { key: 'C', text: '司法体制改革' },
       { key: 'D', text: '生态文明体制改革' }
     ],
-    answer: ['A'],
+    answer: ['B'],
     explanation: '以经济体制改革为牵引，统筹推进各领域全面深化改革。',
     source: '23版教材第5章/二十届三中全会'
   },
@@ -248,12 +248,12 @@ export const CHAPTER_BOOST_OBJECTIVES = [
     id: 'OB014', isMulti: false, chapter: '第五章 全面深化改革开放', priorityTag: '第5章核心',
     question: '对外开放是我国的一项（　）。',
     options: [
-      { key: 'A', text: '临时性应急举措' },
-      { key: 'B', text: '基本国策' },
+      { key: 'A', text: '基本国策' },
+      { key: 'B', text: '临时性应急举措' },
       { key: 'C', text: '阶段性权宜策略' },
       { key: 'D', text: '区域性试点政策' }
     ],
-    answer: ['B'],
+    answer: ['A'],
     explanation: '对外开放是我国的基本国策，中国开放的大门只会越开越大。',
     source: '23版统编教材第5章'
   },
@@ -276,12 +276,12 @@ export const CHAPTER_BOOST_OBJECTIVES = [
     id: 'OB015', isMulti: false, chapter: '第七章 教育科技人才战略', priorityTag: '第7章高频',
     question: '在国家创新体系中，必须强化（　）的科技创新主体地位，推动产学研深度融合。',
     options: [
-      { key: 'A', text: '企业' },
-      { key: 'B', text: '行政机关' },
+      { key: 'A', text: '行政机关' },
+      { key: 'B', text: '企业' },
       { key: 'C', text: '行业协会' },
       { key: 'D', text: '金融中介' }
     ],
-    answer: ['A'],
+    answer: ['B'],
     explanation: '强化企业科技创新主体地位，加强企业主导的产学研深度融合。',
     source: '23版统编教材第7章'
   },
@@ -289,12 +289,12 @@ export const CHAPTER_BOOST_OBJECTIVES = [
     id: 'OB016', isMulti: false, chapter: '第七章 教育科技人才战略', priorityTag: '第7章核心',
     question: '教育的首要问题是（　）。',
     options: [
-      { key: 'A', text: '培养什么人' },
-      { key: 'B', text: '建多少所高校' },
-      { key: 'C', text: '引入多少外籍教师' },
+      { key: 'A', text: '建多少所高校' },
+      { key: 'B', text: '引入多少外籍教师' },
+      { key: 'C', text: '培养什么人' },
       { key: 'D', text: '发表多少SCI论文' }
     ],
-    answer: ['A'],
+    answer: ['C'],
     explanation: '“培养什么人”是教育的首要问题，我国是中国共产党领导的社会主义国家，这就决定了我们的教育必须把培养社会主义建设者和接班人作为根本任务。',
     source: '23版统编教材第7章'
   },
@@ -302,12 +302,12 @@ export const CHAPTER_BOOST_OBJECTIVES = [
     id: 'OB017', isMulti: false, chapter: '第七章 教育科技人才战略', priorityTag: '第7章核心',
     question: '打赢关键核心技术攻坚战，必须健全党中央对科技工作的集中统一领导，完善（　）。',
     options: [
-      { key: 'A', text: '新型举国体制' },
-      { key: 'B', text: '完全放任自流体制' },
-      { key: 'C', text: '单一计划指令体制' },
-      { key: 'D', text: '纯技术引进替代体制' }
+      { key: 'A', text: '完全放任自流体制' },
+      { key: 'B', text: '单一计划指令体制' },
+      { key: 'C', text: '纯技术引进替代体制' },
+      { key: 'D', text: '新型举国体制' }
     ],
-    answer: ['A'],
+    answer: ['D'],
     explanation: '健全社会主义市场经济条件下关键核心技术攻关新型举国体制。',
     source: '23版统编教材第7章'
   },
@@ -338,7 +338,7 @@ export const CHAPTER_BOOST_OBJECTIVES = [
     source: '23版统编教材第7章'
   },
 
-  // ==================== 第八章（+4单 +1多） ====================
+  // ==================== 第八章（+4单 +1多，零重题） ====================
   {
     id: 'OB018', isMulti: false, chapter: '第八章 发展全过程人民民主', priorityTag: '第8章核心',
     question: '社会主义的生命是（　），没有它就没有社会主义，就没有社会主义现代化。',
@@ -353,28 +353,28 @@ export const CHAPTER_BOOST_OBJECTIVES = [
     source: '23版统编教材第8章'
   },
   {
-    id: 'OB019', isMulti: false, chapter: '第八章 发展全过程人民民主', priorityTag: '第8章核心',
-    question: '我国社会主义民主政治的特有形式和独特优势是（　）。',
+    id: 'OB019', isMulti: false, chapter: '第八章 发展全过程人民民主', priorityTag: '第8章防坑',
+    question: '在基层群众自治制度中，城市居民委员会和农村村民委员会的性质是（　）。',
     options: [
-      { key: 'A', text: '协商民主' },
-      { key: 'B', text: '票决民主' },
-      { key: 'C', text: '议会制民主' },
-      { key: 'D', text: '精英民主' }
+      { key: 'A', text: '最基层的一级国家行政机关' },
+      { key: 'B', text: '基层群众性自治组织' },
+      { key: 'C', text: '县级政府的派出执行机构' },
+      { key: 'D', text: '基层司法调解审判机构' }
     ],
-    answer: ['A'],
-    explanation: '协商民主是实践全过程人民民主的重要形式，是我国社会主义民主政治的特有形式和独特优势。',
+    answer: ['B'],
+    explanation: '居委会、村委会是基层群众性自治组织，绝不是基层政府！',
     source: '23版统编教材第8章'
   },
   {
     id: 'OB020', isMulti: false, chapter: '第八章 发展全过程人民民主', priorityTag: '第8章核心',
     question: '新时代党的民族工作的主线是（　）。',
     options: [
-      { key: 'A', text: '铸牢中华民族共同体意识' },
-      { key: 'B', text: '扩大地方自治立法权限' },
-      { key: 'C', text: '消除一切民族文化差异' },
+      { key: 'A', text: '扩大地方自治立法权限' },
+      { key: 'B', text: '消除一切民族文化差异' },
+      { key: 'C', text: '铸牢中华民族共同体意识' },
       { key: 'D', text: '单纯加大财政补贴' }
     ],
-    answer: ['A'],
+    answer: ['C'],
     explanation: '以铸牢中华民族共同体意识为主线，坚定不移走中国特色解决民族问题的正确道路。',
     source: '23版统编教材第8章'
   },
@@ -382,30 +382,30 @@ export const CHAPTER_BOOST_OBJECTIVES = [
     id: 'OB021', isMulti: false, chapter: '第八章 发展全过程人民民主', priorityTag: '第8章核心',
     question: '人民政协的两大主题是（　）。',
     options: [
-      { key: 'A', text: '团结和民主' },
-      { key: 'B', text: '改革和稳定' },
-      { key: 'C', text: '公平和效率' },
-      { key: 'D', text: '和平与发展' }
+      { key: 'A', text: '改革和稳定' },
+      { key: 'B', text: '公平和效率' },
+      { key: 'C', text: '和平与发展' },
+      { key: 'D', text: '团结和民主' }
     ],
-    answer: ['A'],
+    answer: ['D'],
     explanation: '人民政协坚持团结和民主两大主题，履行政治协商、民主监督、参政议政三大职能。',
     source: '23版统编教材第8章'
   },
   {
     id: 'OBM09', isMulti: true, chapter: '第八章 发展全过程人民民主', priorityTag: '第8章多选',
-    question: '以下属于我国“基本政治制度”的有（　）。',
+    question: '人民政协作为社会主义协商民主的重要渠道和专门协商机构，其履行的主要职能包括（　）。',
     options: [
-      { key: 'A', text: '中国共产党领导的多党合作和政治协商制度' },
-      { key: 'B', text: '民族区域自治制度' },
-      { key: 'C', text: '基层群众自治制度' },
-      { key: 'D', text: '人民代表大会制度' }
+      { key: 'A', text: '政治协商' },
+      { key: 'B', text: '民主监督' },
+      { key: 'C', text: '参政议政' },
+      { key: 'D', text: '直接行使国家行政执法权' }
     ],
     answer: ['A', 'B', 'C'],
-    explanation: '⚠️ 经典防坑：D项人民代表大会制度是“根本政治制度”，A、B、C三项才是“基本政治制度”！',
+    explanation: '人民政协三大职能为政治协商、民主监督、参政议政；政协不是国家机关，不行使行政执法权。',
     source: '23版统编教材第8章'
   },
 
-  // ==================== 第九章（+2单） ====================
+  // ==================== 第九章（+2单，零重题） ====================
   {
     id: 'OB022', isMulti: false, chapter: '第九章 全面依法治国', priorityTag: '第9章核心',
     question: '在法治国家、法治政府、法治社会一体建设中，作为全面依法治国的重点任务和主体工程的是（　）。',
@@ -420,16 +420,16 @@ export const CHAPTER_BOOST_OBJECTIVES = [
     source: '23版统编教材第9章'
   },
   {
-    id: 'OB023', isMulti: false, chapter: '第九章 全面依法治国', priorityTag: '第9章高频',
-    question: '维护社会公平正义的最后一道防线是（　）。',
+    id: 'OB023', isMulti: false, chapter: '第九章 全面依法治国', priorityTag: '第9章核心',
+    question: '推进全面依法治国，最广泛、最深厚的基础是（　）。',
     options: [
-      { key: 'A', text: '科学立法' },
-      { key: 'B', text: '严格执法' },
-      { key: 'C', text: '公正司法' },
-      { key: 'D', text: '全民守法' }
+      { key: 'A', text: '人民' },
+      { key: 'B', text: '行业协会' },
+      { key: 'C', text: '国际惯例' },
+      { key: 'D', text: '学术团体' }
     ],
-    answer: ['C'],
-    explanation: '公正司法是维护社会公平正义的最后一道防线。',
+    answer: ['A'],
+    explanation: '推进全面依法治国，根本目的是依法保障人民权益，最广泛、最深厚的基础是人民。',
     source: '23版统编教材第9章'
   },
 
@@ -438,27 +438,27 @@ export const CHAPTER_BOOST_OBJECTIVES = [
     id: 'OB024', isMulti: false, chapter: '第十一章 保障和改善民生', priorityTag: '第11章高频',
     question: '以下哪一项被称为“最基本的民生”，事关人民群众切身利益和国家长治久安？（　）',
     options: [
-      { key: 'A', text: '就业' },
-      { key: 'B', text: '住房' },
-      { key: 'C', text: '旅游' },
+      { key: 'A', text: '住房' },
+      { key: 'B', text: '旅游' },
+      { key: 'C', text: '就业' },
       { key: 'D', text: '娱乐' }
     ],
-    answer: ['A'],
+    answer: ['C'],
     explanation: '就业是最基本的民生，要强化就业优先政策，促进高质量充分就业。',
     source: '23版统编教材第11章'
   },
 
-  // ==================== 第十二章（+3单） ====================
+  // ==================== 第十二章（+3单，零重题） ====================
   {
     id: 'OB025', isMulti: false, chapter: '第十二章 建设社会主义生态文明', priorityTag: '第12章核心',
     question: '“绿水青山就是金山银山”理念深刻阐明了（　）的辩证统一关系。',
     options: [
-      { key: 'A', text: '经济发展与生态环境保护' },
-      { key: 'B', text: '农业生产与工业扩张' },
-      { key: 'C', text: '国内市场与国际市场' },
-      { key: 'D', text: '城市建设与人口增长' }
+      { key: 'A', text: '农业生产与工业扩张' },
+      { key: 'B', text: '国内市场与国际市场' },
+      { key: 'C', text: '城市建设与人口增长' },
+      { key: 'D', text: '经济发展与生态环境保护' }
     ],
-    answer: ['A'],
+    answer: ['D'],
     explanation: '“两山”理念揭示保护生态环境就是保护生产力、改善生态环境就是发展生产力。',
     source: '23版统编教材第12章'
   },
@@ -466,26 +466,26 @@ export const CHAPTER_BOOST_OBJECTIVES = [
     id: 'OB026', isMulti: false, chapter: '第十二章 建设社会主义生态文明', priorityTag: '第12章高频',
     question: '我国参与全球气候治理、推动共建清洁美丽世界必须坚持的基本原则是（　）。',
     options: [
-      { key: 'A', text: '共同但有区别的责任原则、公平原则、各自能力原则' },
-      { key: 'B', text: '所有国家承担完全同等减排指标原则' },
+      { key: 'A', text: '所有国家承担完全同等减排指标原则' },
+      { key: 'B', text: '共同但有区别的责任原则、公平原则、各自能力原则' },
       { key: 'C', text: '发展中国家优先承担全部历史责任原则' },
       { key: 'D', text: '单边碳关税强制摊派原则' }
     ],
-    answer: ['A'],
+    answer: ['B'],
     explanation: '共同但有区别的责任原则、公平原则、各自能力原则是全球气候治理的基石。',
     source: '23版统编教材第12章'
   },
   {
     id: 'OB027', isMulti: false, chapter: '第十二章 建设社会主义生态文明', priorityTag: '第12章高频',
-    question: '深入推进生态文明建设，最公平的公共产品、最普惠的民生福祉是（　）。',
+    question: '深入推进环境污染防治，必须持续深入打好的“三大保卫战”是（　）。',
     options: [
-      { key: 'A', text: '良好生态环境' },
-      { key: 'B', text: '高速铁路网络' },
-      { key: 'C', text: '大型商业中心' },
-      { key: 'D', text: '豪华体育场馆' }
+      { key: 'A', text: '蓝天、碧水、净土保卫战' },
+      { key: 'B', text: '森林、草原、沙漠保卫战' },
+      { key: 'C', text: '冰川、海洋、湿地保卫战' },
+      { key: 'D', text: '煤炭、石油、燃气保卫战' }
     ],
     answer: ['A'],
-    explanation: '良好生态环境是最公平的公共产品，是最普惠的民生福祉。',
+    explanation: '持续深入打好蓝天、碧水、净土保卫战，协同推进降碳、减污、扩绿、增长。',
     source: '23版统编教材第12章'
   },
 
@@ -494,27 +494,27 @@ export const CHAPTER_BOOST_OBJECTIVES = [
     id: 'OB028', isMulti: false, chapter: '第十三章 维护和塑造国家安全', priorityTag: '第13章核心',
     question: '维护国家政治安全，最核心的是维护（　）。',
     options: [
-      { key: 'A', text: '政权安全和制度安全' },
-      { key: 'B', text: '外汇储备安全' },
-      { key: 'C', text: '航运物流安全' },
+      { key: 'A', text: '外汇储备安全' },
+      { key: 'B', text: '航运物流安全' },
+      { key: 'C', text: '政权安全和制度安全' },
       { key: 'D', text: '气象监测安全' }
     ],
-    answer: ['A'],
+    answer: ['C'],
     explanation: '政治安全居于首要位置，核心是政权安全和制度安全，最根本的是维护中国共产党的领导和执政地位、维护中国特色社会主义制度。',
     source: '23版统编教材第13章'
   },
 
-  // ==================== 第十五章（+6单 +3多） ====================
+  // ==================== 第十五章（+6单 +3多，答案分布均匀） ====================
   {
     id: 'OB029', isMulti: false, chapter: '第十五章 一国两制与祖国统一', priorityTag: '第15章核心',
     question: '共同构成香港、澳门特别行政区宪制基础的是（　）。',
     options: [
-      { key: 'A', text: '《中华人民共和国宪法》和特别行政区《基本法》' },
-      { key: 'B', text: '仅特别行政区《基本法》' },
-      { key: 'C', text: '国际商事条约和习惯法' },
-      { key: 'D', text: '特别行政区单行条例' }
+      { key: 'A', text: '仅特别行政区《基本法》' },
+      { key: 'B', text: '国际商事条约和习惯法' },
+      { key: 'C', text: '特别行政区单行条例' },
+      { key: 'D', text: '《中华人民共和国宪法》和特别行政区《基本法》' }
     ],
-    answer: ['A'],
+    answer: ['D'],
     explanation: '宪法和基本法共同构成特别行政区的宪制基础，切勿漏掉“宪法”。',
     source: '23版统编教材第15章'
   },
@@ -522,12 +522,12 @@ export const CHAPTER_BOOST_OBJECTIVES = [
     id: 'OB030', isMulti: false, chapter: '第十五章 一国两制与祖国统一', priorityTag: '第15章核心',
     question: '“一国两制”方针的最高原则是（　）。',
     options: [
-      { key: 'A', text: '维护国家主权、安全、发展利益' },
-      { key: 'B', text: '赋予特别行政区脱离中央的完全自治权' },
+      { key: 'A', text: '赋予特别行政区脱离中央的完全自治权' },
+      { key: 'B', text: '维护国家主权、安全、发展利益' },
       { key: 'C', text: '只强调“两制”差异而淡化“一国”前提' },
       { key: 'D', text: '将其作为短期过渡性权宜之计' }
     ],
-    answer: ['A'],
+    answer: ['B'],
     explanation: '维护国家主权、安全、发展利益是“一国两制”方针的最高原则。',
     source: '23版统编教材第15章'
   },
@@ -535,12 +535,12 @@ export const CHAPTER_BOOST_OBJECTIVES = [
     id: 'OB031', isMulti: false, chapter: '第十五章 一国两制与祖国统一', priorityTag: '第15章核心',
     question: '确保香港、澳门特别行政区长治久安和“一国两制”行稳致远的根本原则是落实（　）。',
     options: [
-      { key: 'A', text: '“爱国者治港”“爱国者治澳”' },
-      { key: 'B', text: '“三权分立”政治体制' },
-      { key: 'C', text: '西方政党轮替制度' },
+      { key: 'A', text: '“三权分立”政治体制' },
+      { key: 'B', text: '西方政党轮替制度' },
+      { key: 'C', text: '“爱国者治港”“爱国者治澳”' },
       { key: 'D', text: '完全放任不管模式' }
     ],
-    answer: ['A'],
+    answer: ['C'],
     explanation: '政权必须掌握在爱国者手中，必须全面落实“爱国者治港”“爱国者治澳”原则。',
     source: '23版统编教材第15章'
   },
@@ -561,12 +561,12 @@ export const CHAPTER_BOOST_OBJECTIVES = [
     id: 'OB033', isMulti: false, chapter: '第十五章 一国两制与祖国统一', priorityTag: '第15章核心',
     question: '解决台湾问题、实现祖国完全统一的基本方针和最佳方式是（　）。',
     options: [
-      { key: 'A', text: '“和平统一、一国两制”' },
-      { key: 'B', text: '“邦联制分治”' },
-      { key: 'C', text: '“无限期维持分裂现状”' },
-      { key: 'D', text: '“交由第三方国际仲裁”' }
+      { key: 'A', text: '“邦联制分治”' },
+      { key: 'B', text: '“无限期维持分裂现状”' },
+      { key: 'C', text: '“交由第三方国际仲裁”' },
+      { key: 'D', text: '“和平统一、一国两制”' }
     ],
-    answer: ['A'],
+    answer: ['D'],
     explanation: '“和平统一、一国两制”方针是实现两岸统一的最佳方式，对两岸同胞和中华民族最有利。',
     source: '23版统编教材第15章'
   },
@@ -574,12 +574,12 @@ export const CHAPTER_BOOST_OBJECTIVES = [
     id: 'OB034', isMulti: false, chapter: '第十五章 一国两制与祖国统一', priorityTag: '第15章防坑',
     question: '在解决台湾问题上，我们“决不承诺放弃使用武力”，这针对的是（　）。',
     options: [
-      { key: 'A', text: '外部势力干涉和极少数“台独”分裂分子及其分裂活动' },
-      { key: 'B', text: '广大台湾同胞' },
+      { key: 'A', text: '广大台湾同胞' },
+      { key: 'B', text: '外部势力干涉和极少数“台独”分裂分子及其分裂活动' },
       { key: 'C', text: '两岸正常民间经贸文化交流' },
       { key: 'D', text: '所有主张两岸和平发展的人士' }
     ],
-    answer: ['A'],
+    answer: ['B'],
     explanation: '绝非针对广大台湾同胞，而是针对外部势力干涉和极少数“台独”分裂分子及其分裂活动。',
     source: '23版统编教材第15章'
   },
@@ -628,12 +628,12 @@ export const CHAPTER_BOOST_OBJECTIVES = [
     id: 'OB035', isMulti: false, chapter: '第十六章 中国特色大国外交', priorityTag: '第16章热点',
     question: '面对世界变乱交织，中国倡导平等有序的世界多极化和（　）的经济全球化。',
     options: [
-      { key: 'A', text: '普惠包容' },
-      { key: 'B', text: '零和排他' },
-      { key: 'C', text: '单边主导' },
+      { key: 'A', text: '零和排他' },
+      { key: 'B', text: '单边主导' },
+      { key: 'C', text: '普惠包容' },
       { key: 'D', text: '脱钩断链' }
     ],
-    answer: ['A'],
+    answer: ['C'],
     explanation: '平等有序的世界多极化、普惠包容的经济全球化是最新外交高频标准表述。',
     source: '23版教材第16章/最新外交表述'
   },
@@ -827,13 +827,13 @@ export const CHAPTER_BOOST_SHORTS = [
   },
   {
     id: 'SH043', chapter: '第十五章 一国两制与祖国统一', priorityTag: '第15章核心',
-    question: '简述“一国两制”的最高原则、特别行政区宪制基础及解决台湾问题的政治基础。',
-    verbatim: '“一国两制”最高原则是**维护国家主权、安全、发展利益**；特区宪制基础是**宪法和基本法**；解决台湾问题的政治基础是**一个中国原则和“九二共识”**。',
-    tip: '三条底线原则高度凝练，单选与简答通吃。',
+    question: '简述“一国两制”下中央全面管治权与特别行政区高度自治权的关系及特区宪制基础。',
+    verbatim: '坚持**中央全面管治权**和保障特别行政区**高度自治权**相统一，全面落实**“爱国者治港”“爱国者治澳”**原则；**宪法和基本法**共同构成特别行政区宪制基础。',
+    tip: '高度自治权源自中央授权，不是完全自治；宪制基础别漏掉“宪法”。',
     rubric: [
-      { point: '最高原则：维护国家主权、安全、发展利益', weight: 1, keywords: ['主权', '安全', '发展利益'] },
-      { point: '宪制基础：宪法和基本法', weight: 1, keywords: ['宪法', '基本法'] },
-      { point: '一个中国原则和九二共识', weight: 1, keywords: ['一个中国', '九二共识'] }
+      { point: '中央全面管治权与特区高度自治权相统一', weight: 1, keywords: ['全面管治权', '高度自治权', '相统一'] },
+      { point: '落实爱国者治港、爱国者治澳原则', weight: 1, keywords: ['爱国者治港', '爱国者治澳'] },
+      { point: '宪法和基本法共同构成宪制基础', weight: 1, keywords: ['宪法', '基本法'] }
     ],
     source: '23版统编教材第15章'
   }
@@ -866,24 +866,24 @@ export const CHAPTER_BOOST_ANALYSIS = [
   },
   {
     id: 'A038', chapter: '第二章 中国式现代化', priorityTag: '第2章高频辨析', isCorrect: false,
-    statement: '现代化就是西方化，发展中国家要实现现代化就必须照搬西方的发展模式。',
-    question: '辨析：现代化就是西方化，发展中国家要实现现代化就必须照搬西方的发展模式。',
-    trapType: '概念偷换 / 绝对化',
+    statement: '推进中国式现代化必须只追求高效率，社会公平问题可以留待全面建成现代化强国后再解决。',
+    question: '辨析：推进中国式现代化必须只追求高效率，社会公平问题可以留待全面建成现代化强国后再解决。',
+    trapType: '割裂效率与公平',
     reasonOptions: [
-      { text: '错误。世界上既不存在定于一尊的现代化模式，也不存在放之四海而皆准的现代化标准，中国式现代化打破了“现代化=西方化”的迷思。', correct: true },
-      { text: '正确。西方率先实现工业化，其政治经济制度是现代化的唯一路径。', correct: false },
-      { text: '错误。中国式现代化不具备任何各国现代化的共同特征。', correct: false },
-      { text: '正确。发展中国家只有依附西方资本才能推进工业化。', correct: false }
+      { text: '错误。中国式现代化是全体人民共同富裕的现代化，必须正确处理效率与公平的关系，既创造更高效率，又更有效维护社会公平。', correct: true },
+      { text: '正确。现代化前期只能容忍两极分化，绝不能兼顾公平。', correct: false },
+      { text: '错误。推进共同富裕要求放弃效率，实行整齐划一的平均主义。', correct: false },
+      { text: '正确。效率与公平天然水火不容，无法同时兼顾。', correct: false }
     ],
     answer: {
-      core: '该观点是**错误的**。',
-      points: '现代化不等于西方化。西方现代化虽然先发，但伴随着资本至上、两极分化、对外掠夺等固有弊端。中国式现代化既有各国现代化的**共同特征**，更有基于自己国情的**中国特色**，打破了“现代化=西方化”的迷思。',
-      apply: '各国应立足本国国情独立自主探索现代化道路；我国要坚定走**中国式现代化**道路，创造人类文明新形态，为人类探索更好社会制度提供中国方案。'
+      core: '该观点是**片面的、错误的**。',
+      points: '效率与公平是推进中国式现代化必须统筹处理好的重大关系之一。中国式现代化是**全体人民共同富裕**的现代化，绝不能走西方两极分化的老路，将效率与公平对立起来必然损害现代化根基。',
+      apply: '要在高质量发展中做大做好“蛋糕”，同时通过合理制度安排切好分好“蛋糕”，实现**效率与公平相兼顾、相促进、相统一**。'
     },
     rubric: [
-      { point: '定性：观点错误', weight: 1, keywords: ['错误', '片面', '不对'] },
-      { point: '打破现代化等于西方化迷思，兼具共同特征与中国特色', weight: 1, keywords: ['西方化', '中国特色', '共同特征'] },
-      { point: '立足国情独立自主走中国式现代化道路', weight: 1, keywords: ['国情', '独立自主', '人类文明新形态'] }
+      { point: '定性：观点片面错误', weight: 1, keywords: ['错误', '片面', '不对'] },
+      { point: '指出中国式现代化是共同富裕的现代化，不能割裂效率与公平', weight: 1, keywords: ['共同富裕', '效率', '公平', '两极分化'] },
+      { point: '做大蛋糕与分好蛋糕结合，实现效率与公平相统一', weight: 1, keywords: ['高质量发展', '蛋糕', '相统一', '兼顾'] }
     ],
     source: '23版统编教材第2章'
   },
@@ -912,47 +912,47 @@ export const CHAPTER_BOOST_ANALYSIS = [
   },
   {
     id: 'A040', chapter: '第七章 教育科技人才战略', priorityTag: '第7章高频辨析', isCorrect: false,
-    statement: '推进高水平科技自立自强，就是要关闭国际科技合作大门，一切技术都必须从零闭门研发。',
-    question: '辨析：推进高水平科技自立自强，就是要关闭国际科技合作大门，一切技术都必须从零闭门研发。',
-    trapType: '割裂自立自强与开放合作',
+    statement: '应用研究能够直接转化为经济效益，因此在建设科技强国过程中只需重应用研究，无需长期投入基础研究。',
+    question: '辨析：应用研究能够直接转化为经济效益，因此在建设科技强国过程中只需重应用研究，无需长期投入基础研究。',
+    trapType: '源头偷换 / 割裂基础与应用研究',
     reasonOptions: [
-      { text: '错误。高水平科技自立自强绝不是闭门造车，而是把发展主动权掌握在自己手中，同时坚持以更加开放的思维推进国际科技交流合作。', correct: true },
-      { text: '正确。既然关键核心技术买不来，就必须全面切断国际学术与技术交流。', correct: false },
-      { text: '错误。我国只需要依赖技术引进，无需投入基础研究自主攻关。', correct: false },
-      { text: '正确。自立自强与国际合作在本质上是完全对立的。', correct: false }
+      { text: '错误。基础研究是整个科学体系的源头和所有技术问题的总机关，忽视基础研究就会失去原创能力，必须统筹基础研究与应用研究。', correct: true },
+      { text: '正确。应用研究见效快，足以替代基础研究支撑科技自立自强。', correct: false },
+      { text: '错误。国家只应支持纯基础研究，完全不需要发展应用研究和成果转化。', correct: false },
+      { text: '正确。基础研究可以完全依赖国外公开论文，无需国内自主投入。', correct: false }
     ],
     answer: {
       core: '该观点是**片面的、错误的**。',
-      points: '关键核心技术要不来、买不来、讨不来，必须坚持**高水平科技自立自强**；但自立自强绝不等于**闭门造车**，该观点割裂了自主创新与开放合作的辩证统一关系。',
-      apply: '既要强化国家战略科技力量、打赢关键核心技术攻坚战，又要主动融入全球创新网络，扩大国际科技交流合作，在开放合作中提升自身科技创新能力。'
+      points: '应用研究和成果转化固然重要，但**基础研究是整个科学体系的源头**，是所有技术问题的总机关。只重应用、轻视基础研究，必然陷入“无源之水”和关键核心技术受制于人的困境。',
+      apply: '必须把加强**基础研究**作为实现高水平科技自立自强的迫切要求，强化长期稳定支持，同时强化企业科技创新主体地位，推动基础研究、应用研究与产业转化贯通衔接。'
     },
     rubric: [
       { point: '定性：观点片面错误', weight: 1, keywords: ['错误', '片面', '不对'] },
-      { point: '指出自立自强不是闭门造车，割裂了自主与开放', weight: 1, keywords: ['闭门造车', '开放合作', '割裂'] },
-      { point: '既攻关核心技术又融入全球创新网络', weight: 1, keywords: ['核心技术', '国际科技', '创新网络'] }
+      { point: '指出基础研究是科技创新的源头与总机关', weight: 1, keywords: ['基础研究', '源头', '总机关', '受制于人'] },
+      { point: '统筹基础研究稳定投入与产学研成果转化', weight: 1, keywords: ['长期稳定', '科技自立自强', '成果转化'] }
     ],
     source: '23版统编教材第7章'
   },
   {
     id: 'A041', chapter: '第十章 建设社会主义文化强国', priorityTag: '第10章高频辨析', isCorrect: false,
-    statement: '坚定文化自信，就是要排斥一切外来文化，拒绝与其他文明交流互鉴。',
-    question: '辨析：坚定文化自信，就是要排斥一切外来文化，拒绝与其他文明交流互鉴。',
-    trapType: '文化自信与开放包容割裂',
+    statement: '推动中华优秀传统文化创造性转化和创新性发展，就是把古代典籍和传统礼俗原封不动地照搬到现代生活中。',
+    question: '辨析：推动中华优秀传统文化创造性转化和创新性发展，就是把古代典籍和传统礼俗原封不动地照搬到现代生活中。',
+    trapType: '曲解“双创”为复古照搬',
     reasonOptions: [
-      { text: '错误。文化自信是开放包容的自信，文明因交流而多彩、因互鉴而丰富，既要坚守中华文化立场，又要吸收借鉴人类一切优秀文明成果。', correct: true },
-      { text: '正确。任何外来文化都会削弱中华文化主体性，必须全面抵制。', correct: false },
-      { text: '错误。坚定文化自信意味着必须全盘接受西方文化价值观。', correct: false },
-      { text: '正确。文化自信就是只看传统、不看世界。', correct: false }
+      { text: '错误。“双创”强调按照时代特点和要求对优秀传统文化进行改造与拓展，绝不是原封不动复古照搬。', correct: true },
+      { text: '正确。只要一字不改复原古代礼俗，就能实现传统文化现代化。', correct: false },
+      { text: '错误。传统文化已经完全过时，应当彻底抛弃。', correct: false },
+      { text: '正确。“创造性转化”就是禁止对传统形式作任何现代改造。', correct: false }
     ],
     answer: {
       core: '该观点是**错误的**。',
-      points: '中华文明具有突出的**包容性**。坚定文化自信绝不是盲目排外或文化封闭，而是建立在开放包容基础上的自信，该观点将坚守主体性与文明交流互鉴对立起来。',
-      apply: '坚持**不忘本来、吸收外来、面向未来**，既坚守中华文化立场、反对全盘西化和历史虚无主义，又秉持平等互鉴对话包容的文明观，吸收借鉴人类一切优秀文明成果。'
+      points: '“双创”绝不是原封不动地复古照搬。**创造性转化**是按照时代特点和要求，改造那些仍有借鉴价值的内涵和陈旧表现形式，赋予其新的时代内涵和现代表达形式；**创新性发展**是按照时代的新进步新进展，对优秀传统文化内涵加以补充、拓展、完善。',
+      apply: '必须坚持**古为今用、推陈出新**、有鉴别地加以对待、有扬弃地予以继承，使中华优秀传统文化与当代文化相适应、与现代社会相协调。'
     },
     rubric: [
       { point: '定性：观点错误', weight: 1, keywords: ['错误', '片面', '不对'] },
-      { point: '文化自信不是盲目排外，中华文明具包容性', weight: 1, keywords: ['包容性', '盲目排外', '交流互鉴'] },
-      { point: '不忘本来、吸收外来、面向未来', weight: 1, keywords: ['吸收外来', '中华文化立场', '优秀文明成果'] }
+      { point: '准确解释创造性转化与创新性发展的时代改造内涵', weight: 1, keywords: ['创造性转化', '创新性发展', '时代内涵', '表现形式'] },
+      { point: '坚持古为今用、推陈出新、有扬弃地继承', weight: 1, keywords: ['古为今用', '推陈出新', '扬弃'] }
     ],
     source: '23版统编教材第10章'
   },
