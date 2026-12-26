@@ -1,4 +1,4 @@
-const CACHE_NAME = 'xigai-pwa-v14';
+const CACHE_NAME = 'xigai-pwa-v15';
 const FETCH_TIMEOUT_MS = 2800;
 const ASSETS = [
   './',
