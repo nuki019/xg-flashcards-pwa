@@ -1,13 +1,13 @@
 {
   "version": 4,
   "scope": "三区联考 · 整本书（导论 + 第 1–17 章）",
-  "generatedAt": "2026-12-25T17:33:26.446Z",
+  "generatedAt": "2026-12-26T10:55:37.724Z",
   "examDate": "2026-12-31T08:30:00+08:00",
   "title": "哈工大三区联考 26秋习概冲刺",
   "stats": {
-    "total": 494,
-    "single": 213,
-    "multi": 141,
+    "total": 492,
+    "single": 212,
+    "multi": 140,
     "short": 43,
     "analysis": 43,
     "essay": 42,
@@ -14960,7 +14960,7 @@
         },
         {
           "key": "B",
-          "text": "提高新舆论传播力"
+          "text": "提高新闻舆论传播力"
         },
         {
           "key": "C",
@@ -15084,7 +15084,7 @@
       "examWeight": 1,
       "priorityTag": "高频单选",
       "isMulti": false,
-      "question": "建设社会主义文化强国，推动社会主义文化繁荣兴盛，必须坚持（　）在意识形态领域指导地位的根本制度…",
+      "question": "建设社会主义文化强国，推动社会主义文化繁荣兴盛，必须坚持（　）在意识形态领域指导地位的根本制度。",
       "options": [
         {
           "key": "A",
@@ -15381,7 +15381,7 @@
       "examWeight": 1,
       "priorityTag": "高频单选",
       "isMulti": false,
-      "question": "社区社会治理成效很大程度取决于（　）能力和水平。",
+      "question": "社会治理成效很大程度取决于（　）能力和水平。",
       "options": [
         {
           "key": "A",
@@ -16140,39 +16140,6 @@
       "examWeight": 1,
       "priorityTag": "高频单选",
       "isMulti": false,
-      "question": "（　）是灵魂，决定军队建设的政治方向。",
-      "options": [
-        {
-          "key": "A",
-          "text": "听党指挥"
-        },
-        {
-          "key": "B",
-          "text": "能打胜仗"
-        },
-        {
-          "key": "C",
-          "text": "作风优良"
-        },
-        {
-          "key": "D",
-          "text": "纪律严明"
-        }
-      ],
-      "answer": [
-        "A"
-      ],
-      "explanation": "灵魂对应听党指挥，核心对应能打胜仗，保证对应作风优良。",
-      "source": "1-14章高频单选"
-    },
-    {
-      "id": "OS115",
-      "deck": "single",
-      "chapter": "第十四章 国防和军队建设",
-      "optional15to17": false,
-      "examWeight": 1,
-      "priorityTag": "高频单选",
-      "isMulti": false,
       "question": "（　）是保证，关系军队的性质、宗旨、本色。",
       "options": [
         {
@@ -16199,7 +16166,7 @@
       "source": "1-14章高频单选"
     },
     {
-      "id": "OS116",
+      "id": "OS115",
       "deck": "single",
       "chapter": "第十四章 国防和军队建设",
       "optional15to17": false,
@@ -16232,7 +16199,7 @@
       "source": "1-14章高频单选"
     },
     {
-      "id": "OS117",
+      "id": "OS116",
       "deck": "single",
       "chapter": "第十四章 国防和军队建设",
       "optional15to17": false,
@@ -16265,7 +16232,7 @@
       "source": "1-14章高频单选"
     },
     {
-      "id": "OS15_119",
+      "id": "OS15_118",
       "deck": "single",
       "chapter": "第十五章 一国两制与祖国统一",
       "optional15to17": false,
@@ -16298,7 +16265,7 @@
       "source": "15-17章预留单选"
     },
     {
-      "id": "OS15_120",
+      "id": "OS15_119",
       "deck": "single",
       "chapter": "第十五章 一国两制与祖国统一",
       "optional15to17": false,
@@ -16331,7 +16298,7 @@
       "source": "15-17章预留单选"
     },
     {
-      "id": "OS15_121",
+      "id": "OS15_120",
       "deck": "single",
       "chapter": "第十五章 一国两制与祖国统一",
       "optional15to17": false,
@@ -16364,7 +16331,7 @@
       "source": "15-17章预留单选"
     },
     {
-      "id": "OS15_122",
+      "id": "OS15_121",
       "deck": "single",
       "chapter": "第十五章 一国两制与祖国统一",
       "optional15to17": false,
@@ -16397,7 +16364,7 @@
       "source": "15-17章预留单选"
     },
     {
-      "id": "OS15_123",
+      "id": "OS15_122",
       "deck": "single",
       "chapter": "第十六章 中国特色大国外交",
       "optional15to17": false,
@@ -16430,7 +16397,7 @@
       "source": "15-17章预留单选"
     },
     {
-      "id": "OS15_124",
+      "id": "OS15_123",
       "deck": "single",
       "chapter": "第十六章 中国特色大国外交",
       "optional15to17": false,
@@ -16463,7 +16430,7 @@
       "source": "15-17章预留单选"
     },
     {
-      "id": "OS15_125",
+      "id": "OS15_124",
       "deck": "single",
       "chapter": "第十六章 中国特色大国外交",
       "optional15to17": false,
@@ -16496,7 +16463,7 @@
       "source": "15-17章预留单选"
     },
     {
-      "id": "OS15_126",
+      "id": "OS15_125",
       "deck": "single",
       "chapter": "第十六章 中国特色大国外交",
       "optional15to17": false,
@@ -16529,7 +16496,7 @@
       "source": "15-17章预留单选"
     },
     {
-      "id": "OS15_127",
+      "id": "OS15_126",
       "deck": "single",
       "chapter": "第十六章 中国特色大国外交",
       "optional15to17": false,
@@ -16562,7 +16529,7 @@
       "source": "15-17章预留单选"
     },
     {
-      "id": "OS15_128",
+      "id": "OS15_127",
       "deck": "single",
       "chapter": "第十六章 中国特色大国外交",
       "optional15to17": false,
@@ -16595,7 +16562,7 @@
       "source": "15-17章预留单选"
     },
     {
-      "id": "OS15_129",
+      "id": "OS15_128",
       "deck": "single",
       "chapter": "第十六章 中国特色大国外交",
       "optional15to17": false,
@@ -16628,7 +16595,7 @@
       "source": "15-17章预留单选"
     },
     {
-      "id": "OS15_130",
+      "id": "OS15_129",
       "deck": "single",
       "chapter": "第十六章 中国特色大国外交",
       "optional15to17": false,
@@ -16661,7 +16628,7 @@
       "source": "15-17章预留单选"
     },
     {
-      "id": "OS15_131",
+      "id": "OS15_130",
       "deck": "single",
       "chapter": "第十六章 中国特色大国外交",
       "optional15to17": false,
@@ -16694,7 +16661,7 @@
       "source": "15-17章预留单选"
     },
     {
-      "id": "OS15_132",
+      "id": "OS15_131",
       "deck": "single",
       "chapter": "第十六章 中国特色大国外交",
       "optional15to17": false,
@@ -16727,7 +16694,7 @@
       "source": "15-17章预留单选"
     },
     {
-      "id": "OS15_133",
+      "id": "OS15_132",
       "deck": "single",
       "chapter": "第十七章 全面从严治党",
       "optional15to17": false,
@@ -16760,7 +16727,7 @@
       "source": "15-17章预留单选"
     },
     {
-      "id": "OS15_134",
+      "id": "OS15_133",
       "deck": "single",
       "chapter": "第十七章 全面从严治党",
       "optional15to17": false,
@@ -16793,7 +16760,7 @@
       "source": "15-17章预留单选"
     },
     {
-      "id": "OS15_135",
+      "id": "OS15_134",
       "deck": "single",
       "chapter": "第十七章 全面从严治党",
       "optional15to17": false,
@@ -16826,7 +16793,7 @@
       "source": "15-17章预留单选"
     },
     {
-      "id": "OS15_136",
+      "id": "OS15_135",
       "deck": "single",
       "chapter": "第十七章 全面从严治党",
       "optional15to17": false,
@@ -16859,7 +16826,7 @@
       "source": "15-17章预留单选"
     },
     {
-      "id": "OS15_137",
+      "id": "OS15_136",
       "deck": "single",
       "chapter": "第十七章 全面从严治党",
       "optional15to17": false,
@@ -16892,7 +16859,7 @@
       "source": "15-17章预留单选"
     },
     {
-      "id": "OS15_138",
+      "id": "OS15_137",
       "deck": "single",
       "chapter": "第十七章 全面从严治党",
       "optional15to17": false,
@@ -16925,7 +16892,7 @@
       "source": "15-17章预留单选"
     },
     {
-      "id": "OS15_139",
+      "id": "OS15_138",
       "deck": "single",
       "chapter": "第十七章 全面从严治党",
       "optional15to17": false,
@@ -16958,7 +16925,7 @@
       "source": "15-17章预留单选"
     },
     {
-      "id": "OS15_140",
+      "id": "OS15_139",
       "deck": "single",
       "chapter": "第十七章 全面从严治党",
       "optional15to17": false,
@@ -16991,7 +16958,7 @@
       "source": "15-17章预留单选"
     },
     {
-      "id": "OS15_141",
+      "id": "OS15_140",
       "deck": "single",
       "chapter": "第十七章 全面从严治党",
       "optional15to17": false,
@@ -17115,7 +17082,7 @@
         },
         {
           "key": "D",
-          "text": "建设什么美好的世界。怎样建设美好世界"
+          "text": "建设什么样的美好世界、怎样建设美好世界"
         }
       ],
       "answer": [
@@ -17138,7 +17105,7 @@
       "options": [
         {
           "key": "A",
-          "text": "中国具体实际相结合"
+          "text": "中国具体实际"
         },
         {
           "key": "B",
@@ -17375,7 +17342,7 @@
     {
       "id": "OM011",
       "deck": "multi",
-      "chapter": "第二章 中国式现代化",
+      "chapter": "第三章 坚持党的全面领导",
       "optional15to17": false,
       "examWeight": 1,
       "priorityTag": "多选防坑",
@@ -17410,7 +17377,7 @@
     {
       "id": "OM012",
       "deck": "multi",
-      "chapter": "第二章 中国式现代化",
+      "chapter": "第三章 坚持党的全面领导",
       "optional15to17": false,
       "examWeight": 1,
       "priorityTag": "多选防坑",
@@ -17458,15 +17425,15 @@
         },
         {
           "key": "B",
-          "text": "现社会主义现代化和中华民族伟大复兴"
+          "text": "实现社会主义现代化和中华民族伟大复兴"
         },
         {
           "key": "C",
-          "text": "实在全面建成小康社会的基础上，分两步走在本世纪中叶建成富强民主文明和谐美丽的社会主义现代化强国"
+          "text": "在全面建成小康社会的基础上，分两步走在本世纪中叶建成富强民主文明和谐美丽的社会主义现代化强国"
         },
         {
           "key": "D",
-          "text": "中国梦是中华民族伟大复兴的形象表达"
+          "text": "以中国式现代化推进中华民族伟大复兴"
         }
       ],
       "answer": [
@@ -17474,7 +17441,7 @@
         "C",
         "D"
       ],
-      "explanation": "正解 BCD。排除干扰项 A（注意偷换概念、扩大/缩小范围或与教材原话不符的表述）。",
+      "explanation": "正解 BCD（23版教材“十个明确”第2条原话）。排除 A：“解放和发展社会生产力”是社会主义的根本任务，而非总任务。",
       "source": "1-14章高频多选"
     },
     {
@@ -17760,7 +17727,7 @@
       "examWeight": 1,
       "priorityTag": "多选防坑",
       "isMulti": true,
-      "question": "党的十一届三中全会来，我国创造了（ ）两大奇迹,极大地改变了中国的面貌。",
+      "question": "党的十一届三中全会以来，我国创造了（ ）两大奇迹,极大地改变了中国的面貌。",
       "options": [
         {
           "key": "A",
@@ -17954,7 +17921,7 @@
         },
         {
           "key": "D",
-          "text": "全面建设社会主义现代化国家新，根本动力仍然是改革开放。"
+          "text": "全面建设社会主义现代化国家新征程，根本动力仍然是改革开放。"
         }
       ],
       "answer": [
@@ -18606,41 +18573,6 @@
       "examWeight": 1,
       "priorityTag": "多选防坑",
       "isMulti": true,
-      "question": "中国特色社会主义法治道路的核心要义，就是（ ），这充分体现了我国社会主义性质。",
-      "options": [
-        {
-          "key": "A",
-          "text": "坚持党的领导"
-        },
-        {
-          "key": "B",
-          "text": "坚持中国特色社会主义制度"
-        },
-        {
-          "key": "C",
-          "text": "贯彻中国特色社会主义法治理论"
-        },
-        {
-          "key": "D",
-          "text": "坚持从中国实际出发"
-        }
-      ],
-      "answer": [
-        "A",
-        "B",
-        "C"
-      ],
-      "explanation": "正解 ABC。排除干扰项 D（注意偷换概念、扩大/缩小范围或与教材原话不符的表述）。",
-      "source": "1-14章高频多选"
-    },
-    {
-      "id": "OM047",
-      "deck": "multi",
-      "chapter": "第九章 全面依法治国",
-      "optional15to17": false,
-      "examWeight": 1,
-      "priorityTag": "多选防坑",
-      "isMulti": true,
       "question": "坚持以宪法为最高法律规范，完善以宪法为核心的中国特色社会主义法律体系，加强（ ）立法，把国家各项事业和各项工作纳入法治轨道。",
       "options": [
         {
@@ -18669,7 +18601,7 @@
       "source": "1-14章高频多选"
     },
     {
-      "id": "OM048",
+      "id": "OM047",
       "deck": "multi",
       "chapter": "第九章 全面依法治国",
       "optional15to17": false,
@@ -18705,7 +18637,7 @@
       "source": "1-14章高频多选"
     },
     {
-      "id": "OM049",
+      "id": "OM048",
       "deck": "multi",
       "chapter": "第十章 建设社会主义文化强国",
       "optional15to17": false,
@@ -18740,7 +18672,7 @@
       "source": "1-14章高频多选"
     },
     {
-      "id": "OM050",
+      "id": "OM049",
       "deck": "multi",
       "chapter": "第十章 建设社会主义文化强国",
       "optional15to17": false,
@@ -18774,7 +18706,7 @@
       "source": "1-14章高频多选"
     },
     {
-      "id": "OM051",
+      "id": "OM050",
       "deck": "multi",
       "chapter": "第十章 建设社会主义文化强国",
       "optional15to17": false,
@@ -18809,7 +18741,7 @@
       "source": "1-14章高频多选"
     },
     {
-      "id": "OM052",
+      "id": "OM051",
       "deck": "multi",
       "chapter": "第十章 建设社会主义文化强国",
       "optional15to17": false,
@@ -18844,7 +18776,7 @@
       "source": "1-14章高频多选"
     },
     {
-      "id": "OM053",
+      "id": "OM052",
       "deck": "multi",
       "chapter": "第十章 建设社会主义文化强国",
       "optional15to17": false,
@@ -18879,7 +18811,7 @@
       "source": "1-14章高频多选"
     },
     {
-      "id": "OM054",
+      "id": "OM053",
       "deck": "multi",
       "chapter": "第十章 建设社会主义文化强国",
       "optional15to17": false,
@@ -18915,7 +18847,7 @@
       "source": "1-14章高频多选"
     },
     {
-      "id": "OM055",
+      "id": "OM054",
       "deck": "multi",
       "chapter": "第十章 建设社会主义文化强国",
       "optional15to17": false,
@@ -18951,7 +18883,7 @@
       "source": "1-14章高频多选"
     },
     {
-      "id": "OM056",
+      "id": "OM055",
       "deck": "multi",
       "chapter": "第十一章 保障和改善民生",
       "optional15to17": false,
@@ -18985,7 +18917,7 @@
       "source": "1-14章高频多选"
     },
     {
-      "id": "OM057",
+      "id": "OM056",
       "deck": "multi",
       "chapter": "第十一章 保障和改善民生",
       "optional15to17": false,
@@ -19019,7 +18951,7 @@
       "source": "1-14章高频多选"
     },
     {
-      "id": "OM058",
+      "id": "OM057",
       "deck": "multi",
       "chapter": "第十一章 保障和改善民生",
       "optional15to17": false,
@@ -19053,7 +18985,7 @@
       "source": "1-14章高频多选"
     },
     {
-      "id": "OM059",
+      "id": "OM058",
       "deck": "multi",
       "chapter": "第十一章 保障和改善民生",
       "optional15to17": false,
@@ -19088,7 +19020,7 @@
       "source": "1-14章高频多选"
     },
     {
-      "id": "OM060",
+      "id": "OM059",
       "deck": "multi",
       "chapter": "第十一章 保障和改善民生",
       "optional15to17": false,
@@ -19124,7 +19056,7 @@
       "source": "1-14章高频多选"
     },
     {
-      "id": "OM061",
+      "id": "OM060",
       "deck": "multi",
       "chapter": "第十一章 保障和改善民生",
       "optional15to17": false,
@@ -19160,7 +19092,7 @@
       "source": "1-14章高频多选"
     },
     {
-      "id": "OM062",
+      "id": "OM061",
       "deck": "multi",
       "chapter": "第十一章 保障和改善民生",
       "optional15to17": false,
@@ -19179,7 +19111,7 @@
         },
         {
           "key": "C",
-          "text": "完善社会治安综合治理体制机制系"
+          "text": "完善社会治安综合治理体制机制"
         },
         {
           "key": "D",
@@ -19196,7 +19128,7 @@
       "source": "1-14章高频多选"
     },
     {
-      "id": "OM063",
+      "id": "OM062",
       "deck": "multi",
       "chapter": "第十二章 建设社会主义生态文明",
       "optional15to17": false,
@@ -19230,7 +19162,7 @@
       "source": "1-14章高频多选"
     },
     {
-      "id": "OM064",
+      "id": "OM063",
       "deck": "multi",
       "chapter": "第十二章 建设社会主义生态文明",
       "optional15to17": false,
@@ -19265,7 +19197,7 @@
       "source": "1-14章高频多选"
     },
     {
-      "id": "OM065",
+      "id": "OM064",
       "deck": "multi",
       "chapter": "第十二章 建设社会主义生态文明",
       "optional15to17": false,
@@ -19300,7 +19232,7 @@
       "source": "1-14章高频多选"
     },
     {
-      "id": "OM066",
+      "id": "OM065",
       "deck": "multi",
       "chapter": "第十二章 建设社会主义生态文明",
       "optional15to17": false,
@@ -19334,7 +19266,7 @@
       "source": "1-14章高频多选"
     },
     {
-      "id": "OM067",
+      "id": "OM066",
       "deck": "multi",
       "chapter": "第十二章 建设社会主义生态文明",
       "optional15to17": false,
@@ -19370,7 +19302,7 @@
       "source": "1-14章高频多选"
     },
     {
-      "id": "OM068",
+      "id": "OM067",
       "deck": "multi",
       "chapter": "第十二章 建设社会主义生态文明",
       "optional15to17": false,
@@ -19406,7 +19338,7 @@
       "source": "1-14章高频多选"
     },
     {
-      "id": "OM069",
+      "id": "OM068",
       "deck": "multi",
       "chapter": "第十二章 建设社会主义生态文明",
       "optional15to17": false,
@@ -19442,7 +19374,7 @@
       "source": "1-14章高频多选"
     },
     {
-      "id": "OM070",
+      "id": "OM069",
       "deck": "multi",
       "chapter": "第十三章 维护和塑造国家安全",
       "optional15to17": false,
@@ -19478,7 +19410,7 @@
       "source": "1-14章高频多选"
     },
     {
-      "id": "OM071",
+      "id": "OM070",
       "deck": "multi",
       "chapter": "第十三章 维护和塑造国家安全",
       "optional15to17": false,
@@ -19514,7 +19446,7 @@
       "source": "1-14章高频多选"
     },
     {
-      "id": "OM072",
+      "id": "OM071",
       "deck": "multi",
       "chapter": "第十三章 维护和塑造国家安全",
       "optional15to17": false,
@@ -19550,7 +19482,7 @@
       "source": "1-14章高频多选"
     },
     {
-      "id": "OM073",
+      "id": "OM072",
       "deck": "multi",
       "chapter": "第十三章 维护和塑造国家安全",
       "optional15to17": false,
@@ -19586,7 +19518,7 @@
       "source": "1-14章高频多选"
     },
     {
-      "id": "OM074",
+      "id": "OM073",
       "deck": "multi",
       "chapter": "第十三章 维护和塑造国家安全",
       "optional15to17": false,
@@ -19622,7 +19554,7 @@
       "source": "1-14章高频多选"
     },
     {
-      "id": "OM075",
+      "id": "OM074",
       "deck": "multi",
       "chapter": "第十三章 维护和塑造国家安全",
       "optional15to17": false,
@@ -19658,7 +19590,7 @@
       "source": "1-14章高频多选"
     },
     {
-      "id": "OM076",
+      "id": "OM075",
       "deck": "multi",
       "chapter": "第十三章 维护和塑造国家安全",
       "optional15to17": false,
@@ -19694,7 +19626,7 @@
       "source": "1-14章高频多选"
     },
     {
-      "id": "OM077",
+      "id": "OM076",
       "deck": "multi",
       "chapter": "第十四章 国防和军队建设",
       "optional15to17": false,
@@ -19729,7 +19661,7 @@
       "source": "1-14章高频多选"
     },
     {
-      "id": "OM078",
+      "id": "OM077",
       "deck": "multi",
       "chapter": "第十四章 国防和军队建设",
       "optional15to17": false,
@@ -19764,7 +19696,7 @@
       "source": "1-14章高频多选"
     },
     {
-      "id": "OM079",
+      "id": "OM078",
       "deck": "multi",
       "chapter": "第十四章 国防和军队建设",
       "optional15to17": false,
@@ -19799,7 +19731,7 @@
       "source": "1-14章高频多选"
     },
     {
-      "id": "OM080",
+      "id": "OM079",
       "deck": "multi",
       "chapter": "第十四章 国防和军队建设",
       "optional15to17": false,
@@ -19835,7 +19767,7 @@
       "source": "1-14章高频多选"
     },
     {
-      "id": "OM081",
+      "id": "OM080",
       "deck": "multi",
       "chapter": "第十四章 国防和军队建设",
       "optional15to17": false,
@@ -19871,7 +19803,7 @@
       "source": "1-14章高频多选"
     },
     {
-      "id": "OM082",
+      "id": "OM081",
       "deck": "multi",
       "chapter": "第十四章 国防和军队建设",
       "optional15to17": false,
@@ -19907,7 +19839,7 @@
       "source": "1-14章高频多选"
     },
     {
-      "id": "OM083",
+      "id": "OM082",
       "deck": "multi",
       "chapter": "第十四章 国防和军队建设",
       "optional15to17": false,
