@@ -1419,18 +1419,18 @@ export const REAL_AND_CURATED_OBJECTIVES = [
     deck: 'objective',
     chapter: '第二章 中国式现代化',
     examWeight: 1,
-    priorityTag: '超高能防串台多选',
+    priorityTag: '防串台多选',
     isMulti: true,
-    question: '下列各项中，属于中国式现代化“本质要求”（九条）而非仅属于“五个中国特色”的是（ ）。',
+    question: '下列各项中，属于中国式现代化本质要求的是（　）。',
     options: [
       { key: 'A', text: '实现高质量发展' },
       { key: 'B', text: '走和平发展道路' },
       { key: 'C', text: '丰富人民精神世界' },
-      { key: 'D', text: '促进人与自然和谐共生' }
+      { key: 'D', text: '推动构建人类命运共同体' }
     ],
     answer: ['A', 'C', 'D'],
-    explanation: '超经典防串台多选！“走和平发展道路”属于五个中国特色；“实现高质量发展”“丰富人民精神世界”“促进人与自然和谐共生”均在九条本质要求之列（注：人与自然和谐共生在两组里都有）。',
-    source: '大直街青年2026备考宝典'
+    explanation: '正解 ACD。中国式现代化本质要求共 9 条，含“实现高质量发展”“丰富人民精神世界”“推动构建人类命运共同体”等；B 项“走和平发展道路”属于“五个中国特色”的固定表述，不在九条本质要求原文中。',
+    source: '23版统编教材第2章'
   },
   {
     id: 'OMDZJ2',
