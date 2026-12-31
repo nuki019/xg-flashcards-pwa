@@ -115,11 +115,12 @@
 
   let prefs = loadJson(PREFS_KEY, {
     strategy: 'balanced',
+    studyScope: 'sprint',
     autoNextOnCorrect: false,
-    includeCh15to17: false,
     anaFastMode: false,
     essayCloze: false,
   }, 'xigai_pwa_v3_prefs');
+  if (prefs.studyScope !== 'sprint' && prefs.studyScope !== 'full') prefs.studyScope = 'sprint';
 
   let aiConfig = loadJson(AI_KEY, {
     endpoint: DEFAULT_AI_ENDPOINT,
@@ -220,16 +221,57 @@
     );
   }
 
+  const HIT_TOPIC_KEY = '__hit_history__';
+
   function getActiveCards() {
+    if (prefs.studyScope === 'sprint') {
+      return RAW_CARDS.filter((c) => c.tier !== 'P2');
+    }
     return RAW_CARDS;
   }
 
   function getActiveFlashcards() {
+    if (prefs.studyScope === 'sprint') {
+      return RAW_FLASHCARDS.filter((c) => c.tier !== 'ext');
+    }
     return RAW_FLASHCARDS;
   }
 
   function getActiveFcGroups() {
     return FC_GROUPS;
+  }
+
+  function renderSkeletonBox(containerEl, skeleton, title = '采分点骨架（勾选自检）') {
+    if (!containerEl) return;
+    const list = Array.isArray(skeleton) ? skeleton : [];
+    if (!list.length) {
+      containerEl.hidden = true;
+      containerEl.innerHTML = '';
+      return;
+    }
+    containerEl.hidden = false;
+    containerEl.innerHTML = `
+      <div class="skel-head">
+        <span>${escapeHtml(title)}</span>
+        <span class="skel-count">已答 0/${list.length}</span>
+      </div>
+      <div class="skel-list">
+        ${list.map((s) => `
+          <label class="skel-item">
+            <input type="checkbox" />
+            <span><span class="skel-wt">${s.weight}分</span>${escapeHtml(s.text)}</span>
+          </label>
+        `).join('')}
+      </div>
+    `;
+    const countEl = containerEl.querySelector('.skel-count');
+    containerEl.querySelectorAll('.skel-item input').forEach((chk) => {
+      chk.addEventListener('change', () => {
+        chk.closest('.skel-item')?.classList.toggle('checked', chk.checked);
+        const done = containerEl.querySelectorAll('.skel-item input:checked').length;
+        if (countEl) countEl.textContent = `已答 ${done}/${list.length}`;
+      });
+    });
   }
 
   function getCardProg(id) {
@@ -241,16 +283,9 @@
     return spec ? spec.shortName : deckId;
   }
 
-  // ===== 倒计时与 60 分掌握度估算 =====
+  // ===== 顶栏状态与复习进度计算 =====
   function updateCountdown() {
-    const target = new Date(DECK.examDate || '2026-12-31T08:30:00+08:00').getTime();
-    const diff = target - Date.now();
-    if (diff <= 0) {
-      $('countdownBadge').textContent = '12.31 考试日';
-      return;
-    }
-    const days = Math.ceil(diff / 86400000);
-    $('countdownBadge').textContent = `距 12.31 剩 ${days} 天`;
+    $('countdownBadge').textContent = '三区联考 · 60分闭卷';
   }
 
   function shortChapterName(ch) {
@@ -351,13 +386,17 @@
   }
 
   function populateChapterFilter() {
-    const chapters = [...new Set(getActiveCards().map((c) => c.chapter))]
+    const active = getActiveCards();
+    const chapters = [...new Set(active.map((c) => c.chapter))]
       .sort((a, b) => chapterRank(a) - chapterRank(b));
+    const hitCnt = RAW_CARDS.filter((c) => c.topicTag === 'hit_history').length;
     const sel = $('chapterFilter');
     const prev = sel.value || 'all';
-    sel.innerHTML = `<option value="all">全书 1–17 章 (${getActiveCards().length}题)</option>` +
+    const scopePrefix = prefs.studyScope === 'sprint' ? '冲刺精选 1–17 章' : '全书 1–17 章';
+    sel.innerHTML = `<option value="all">${scopePrefix} (${active.length}题)</option>` +
+      `<option value="${HIT_TOPIC_KEY}">🏛️ 校史专题训练 (${hitCnt}题)</option>` +
       chapters.map((ch) => `<option value="${escapeHtml(ch)}">${escapeHtml(ch)}</option>`).join('');
-    sel.value = chapters.includes(prev) ? prev : 'all';
+    sel.value = (prev === HIT_TOPIC_KEY || chapters.includes(prev)) ? prev : 'all';
     currentChapter = sel.value;
   }
 
@@ -366,12 +405,27 @@
     populateChapterFilter();
     const prog = calcOverallProgress();
     const allSt = prog.qSt;
+    const isSprint = prefs.studyScope === 'sprint';
 
     $('estScoreVal').textContent = `${prog.pct.toFixed(1)}%`;
+    $('heroScopeLabel').textContent = isSprint ? '冲刺复习进度' : '全书复习进度';
     $('estScoreBar').style.width = `${Math.min(100, prog.pct)}%`;
     $('todayCountVal').textContent = String(state.today.count || 0);
     $('wrongCountVal').textContent = String(allSt.wrong);
     $('masteryText').textContent = `刷题 ${allSt.mastered}/${allSt.total} · 翻卡 ${prog.fcMastered}/${prog.fcTotal}`;
+
+    // 冲刺 / 全书切换态
+    $('scopeSwitch').querySelectorAll('.scope-btn').forEach((b) => {
+      b.classList.toggle('active', b.dataset.scope === prefs.studyScope);
+    });
+    const fcOpt = $('searchFcOpt');
+    if (fcOpt) fcOpt.textContent = `🃏 翻卡(${prog.fcTotal})`;
+    const scopeInfo = $('settingsScopeInfo');
+    if (scopeInfo) {
+      const spQ = RAW_CARDS.filter((c) => c.tier !== 'P2').length;
+      const spF = RAW_FLASHCARDS.filter((c) => c.tier !== 'ext').length;
+      scopeInfo.textContent = `当前：${isSprint ? '冲刺精简' : '全书完整'} · 冲刺 ${spQ} 题/${spF} 翻卡 ｜ 全书 ${RAW_CARDS.length} 题/${RAW_FLASHCARDS.length} 翻卡`;
+    }
 
     // 策略条
     $('strategyGroup').querySelectorAll('.seg-btn').forEach((b) => {
@@ -568,17 +622,23 @@
   }
 
   // ===== 抽题调度引擎 =====
-  function getTotalInFilter(mode = currentMode) {
-    let list = getActiveCards();
+  function filterByScopeAndChapter(mode = currentMode) {
+    let list = currentChapter === HIT_TOPIC_KEY
+      ? RAW_CARDS.filter((c) => c.topicTag === 'hit_history')
+      : getActiveCards();
     if (mode !== 'smart') list = list.filter((c) => c.deck === mode);
-    if (currentChapter !== 'all') list = list.filter((c) => c.chapter === currentChapter);
-    return list.length;
+    if (currentChapter !== 'all' && currentChapter !== HIT_TOPIC_KEY) {
+      list = list.filter((c) => c.chapter === currentChapter);
+    }
+    return list;
+  }
+
+  function getTotalInFilter(mode = currentMode) {
+    return filterByScopeAndChapter(mode).length;
   }
 
   function getPool(mode = currentMode) {
-    let list = getActiveCards();
-    if (mode !== 'smart') list = list.filter((c) => c.deck === mode);
-    if (currentChapter !== 'all') list = list.filter((c) => c.chapter === currentChapter);
+    let list = filterByScopeAndChapter(mode);
     if (wrongOnly) {
       list = list.filter((c) => getCardProg(c.id).wrong);
     } else {
@@ -589,10 +649,10 @@
 
   function emptyPoolMessage(mode = currentMode, isWrongMode = wrongOnly) {
     if (getTotalInFilter(mode) === 0) {
-      return '当前章节该题型暂无题目，请切回「全书章节」或切换题型';
+      return '当前筛选下该题型暂无题目，请切回「全部章节」或切换题型';
     }
     if (isWrongMode) return '当前范围内没有待清错题！';
-    return '该范围已全部标会，可切其他题型或去模考检验！';
+    return '该范围已全部标会，可切全书模式或去模考检验！';
   }
 
   function cardPriority(card) {
@@ -606,7 +666,9 @@
       if (ageHrs >= 72) w *= 2.1;
       else if (ageHrs >= 24) w *= 1.6;
     }
-    if (/真题|连续|热点/.test(card.priorityTag || '')) w *= 1.35;
+    if (card.tier === 'P0') w *= 1.45;
+    if ((card.repeatCount || 0) >= 2) w *= (1 + Math.min(card.repeatCount, 4) * 0.2);
+    if (/真题|连续|校史/.test(card.priorityTag || '')) w *= 1.25;
     return w;
   }
 
@@ -641,7 +703,10 @@
     currentMode = mode;
     if (opts.chapter !== undefined) {
       currentChapter = opts.chapter;
-      $('chapterFilter').value = currentChapter;
+      if (!opts.temporaryChapter) $('chapterFilter').value = currentChapter;
+    } else if (currentChapter === HIT_TOPIC_KEY && getTotalInFilter(mode) === 0) {
+      currentChapter = 'all';
+      $('chapterFilter').value = 'all';
     }
     if (opts.wrongOnly !== undefined) {
       wrongOnly = opts.wrongOnly;
@@ -679,7 +744,9 @@
 
   function updateStudyTopbar() {
     const spec = DECK_SPECS.find((d) => d.id === currentMode);
-    $('studyDeckName').textContent = spec ? spec.order : '智能冲刺';
+    $('studyDeckName').textContent = currentChapter === HIT_TOPIC_KEY
+      ? (spec ? `校史 · ${spec.shortName}` : '校史专题训练')
+      : (spec ? spec.order : (prefs.studyScope === 'sprint' ? '冲刺智能刷' : '全书智能刷'));
     const pool = getPool();
     $('studyPoolChip').textContent = `余 ${pool.length}`;
     const st = calcDeckStats(currentMode === 'smart' ? 'all' : currentMode);
@@ -833,7 +900,19 @@
     };
     $('qTypeBadge').textContent = typeNameMap[card.deck] || card.deck;
     $('qChapterBadge').textContent = shortChapterName(card.chapter);
-    const pTag = card.priorityTag || '';
+    const repeatEl = $('qRepeatBadge');
+    if (repeatEl) {
+      if ((card.repeatCount || 0) >= 2) {
+        repeatEl.hidden = false;
+        repeatEl.textContent = `🔥 ${card.repeatCount}考`;
+        repeatEl.title = `复考学期：${(card.examYears || []).join(' / ')}`;
+      } else {
+        repeatEl.hidden = true;
+      }
+    }
+    const pTag = card.topicTag === 'hit_history' && !/校史/.test(card.priorityTag || '')
+      ? `校史 · ${card.priorityTag || '专题'}`
+      : (card.priorityTag || '');
     if (pTag && pTag !== '高频') {
       $('qPrioBadge').hidden = false;
       $('qPrioBadge').textContent = pTag;
@@ -977,7 +1056,7 @@
     $('shortVerbatimBox').innerHTML = renderInlineCloze(card.verbatim, shortClozeActive);
   }
 
-  // --- 形态 C：3 分辨析「三句拆解 + 可选速刷判对错」 ---
+  // --- 形态 C：3 分辨析「骨架自检 + 三句拆解 + 可选速刷判对错」 ---
   function renderAnalysisMode(card) {
     $('modeAnalysis').hidden = false;
     const ta = $('anaUserInput');
@@ -985,10 +1064,14 @@
     ta.style.height = '';
     $('anaGradeOut').hidden = true;
     $('anaStepsBox').hidden = true;
+    $('anaFullSteps').hidden = true;
+    $('anaFullToggleBtn').textContent = '展开完整三步解析 ▾';
     $('anaFastModeToggle').checked = Boolean(prefs.anaFastMode);
 
-    // 渲染 3 步采分卡片
-    $('anaStepsBox').innerHTML = (card.steps || []).map((st, idx) => `
+    renderSkeletonBox($('anaSkeletonBox'), card.skeleton, '采分点骨架（3分 · 勾选自检）');
+
+    // 渲染完整 3 步采分卡片（默认折叠）
+    $('anaFullSteps').innerHTML = (card.steps || []).map((st, idx) => `
       <div class="ana-step-card s${idx + 1}">
         <h4>${escapeHtml(st.label)}</h4>
         ${renderRichText(st.text, false)}
@@ -1064,7 +1147,7 @@
     });
   }
 
-  // --- 形态 D：5 分论述「大作答区 + 口诀收进答案」 ---
+  // --- 形态 D：5 分论述「大作答区 + 骨架优先展开 + 范文折叠」 ---
   function renderEssayMode(card) {
     $('modeEssay').hidden = false;
     const ta = $('essayUserInput');
@@ -1072,6 +1155,8 @@
     ta.style.height = '';
     $('essayGradeOut').hidden = true;
     $('essayAnswerBox').hidden = true;
+    $('essayFullWrap').hidden = true;
+    $('essayFullToggleBtn').textContent = '展开完整参考范文 ▾';
 
     if (card.mnemonic) {
       $('essayMnemonic').hidden = false;
@@ -1080,6 +1165,7 @@
       $('essayMnemonic').hidden = true;
     }
 
+    renderSkeletonBox($('essaySkeletonBox'), card.skeleton, '采分点骨架（5分 · 勾选自检）');
     renderEssayAnswerBody(card);
   }
 
@@ -1090,9 +1176,6 @@
     $('essayAnsCore').innerHTML = renderRichText(card.answer.core, cloze);
     $('essayAnsPoints').innerHTML = renderRichText(card.answer.points, cloze);
     $('essayAnsApply').innerHTML = renderRichText(card.answer.apply, cloze);
-    $('essayRubricList').innerHTML = (card.rubric || [])
-      .map((r) => `<li><strong>[${r.weight}分]</strong> ${escapeHtml(r.point)}</li>`)
-      .join('');
   }
 
   // --- 形态 E：15 分材料分析「双问 Tab 聚焦切换，独享大作答区」 ---
@@ -1131,14 +1214,15 @@
         </div>
         <div id="matSubGrade_${idx}" class="grade-out" hidden></div>
         <div id="matSubAns_${idx}" class="sub-q-ans" hidden>
-          ${renderRichText(sq.answer, false)}
-          <div class="rubric-box" style="margin-top:8px;">
-            <div class="rubric-title">采分点（${sq.maxScore}分）</div>
-            <ul>${sq.rubric.map((r) => `<li><strong>[${r.weight}分]</strong> ${escapeHtml(r.point)}</li>`).join('')}</ul>
+          <div id="matSubSkel_${idx}" class="skeleton-box"></div>
+          <button type="button" class="full-ans-toggle sub-full-toggle" data-idx="${idx}">展开完整参考范文 ▾</button>
+          <div id="matSubFull_${idx}" hidden>
+            ${renderRichText(sq.answer, false)}
           </div>
         </div>
       `;
       container.appendChild(box);
+      renderSkeletonBox(box.querySelector(`#matSubSkel_${idx}`), sq.skeleton, `${sq.label}采分骨架（${sq.maxScore}分 · 勾选自检）`);
 
       const ta = box.querySelector(`#matSubInput_${idx}`);
       const promptEl = box.querySelector('.sub-q-prompt');
@@ -1155,6 +1239,14 @@
         const ans = $(`matSubAns_${i}`);
         ans.hidden = !ans.hidden;
         b.textContent = ans.hidden ? '展开答案' : '收起答案';
+      });
+    });
+    container.querySelectorAll('.sub-full-toggle').forEach((b) => {
+      b.addEventListener('click', () => {
+        const i = Number(b.dataset.idx);
+        const full = $(`matSubFull_${i}`);
+        full.hidden = !full.hidden;
+        b.textContent = full.hidden ? '展开完整参考范文 ▾' : '收起完整参考范文 ▴';
       });
     });
     container.querySelectorAll('.sub-grade-btn').forEach((b) => {
@@ -1401,8 +1493,7 @@
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'paper-btn';
-      const shortName = p.name.split('·')[0].trim();
-      btn.innerHTML = `<strong>📜 ${escapeHtml(shortName)}</strong><span>60分闭卷 · 27题</span>`;
+      btn.innerHTML = `<strong>📜 ${escapeHtml(p.name)}</strong><span>60分闭卷 · 27题</span>`;
       btn.addEventListener('click', () => startMockExam(p));
       list.appendChild(btn);
     }
@@ -1475,7 +1566,7 @@
     const totalMax = questions.reduce((s, q) => s + q.maxScore, 0);
     const shortTitle = paper ? paper.name.split('·')[0].trim() + '原卷' : '60分随机模考';
     mockSession = {
-      title: paper ? paper.name : '26秋 60 分随机仿真模考',
+      title: paper ? paper.name : '60 分随机仿真模考',
       shortTitle,
       questions,
       totalMax,
@@ -1690,7 +1781,7 @@
 
     const results = [];
     if (dFilter === 'all' || dFilter === 'flashcard') {
-      for (const fc of getActiveFlashcards()) {
+      for (const fc of RAW_FLASHCARDS) {
         const blob = `${fc.id} ${fc.group} ${fc.tag || ''} ${fc.front || ''} ${fc.back || ''} ${fc.note || ''}`.toLowerCase();
         if (!kw || blob.includes(kw)) {
           results.push({ kind: 'flashcard', item: fc });
@@ -1698,7 +1789,7 @@
       }
     }
     if (dFilter !== 'flashcard') {
-      let list = getActiveCards();
+      let list = RAW_CARDS;
       if (dFilter !== 'all') list = list.filter((c) => c.deck === dFilter);
       for (const c of list) {
         if (!kw) {
@@ -1816,7 +1907,21 @@
       btn.addEventListener('click', () => switchView(btn.dataset.view));
     });
 
-    // 首页策略与入口
+    // 首页模式切换（冲刺精简 / 全书完整）与策略入口
+    $('scopeSwitch').querySelectorAll('.scope-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const nextScope = btn.dataset.scope;
+        if (nextScope === prefs.studyScope) return;
+        prefs.studyScope = nextScope;
+        savePrefs();
+        rebuildFlashQueue(false);
+        renderHome();
+        showToast(nextScope === 'sprint' ? '已切至冲刺精简模式（真题与高频核心）' : '已切至全书完整模式（含全部拓展题）', 1800);
+      });
+    });
+    $('homeHitTopicBtn').addEventListener('click', () => {
+      enterDeck('smart', { chapter: HIT_TOPIC_KEY, wrongOnly: false, temporaryChapter: true });
+    });
     $('strategyGroup').querySelectorAll('.seg-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
         prefs.strategy = btn.dataset.strategy;
@@ -1986,6 +2091,11 @@
     $('anaRevealBtn').addEventListener('click', () => {
       $('anaStepsBox').hidden = !$('anaStepsBox').hidden;
     });
+    $('anaFullToggleBtn').addEventListener('click', () => {
+      const full = $('anaFullSteps');
+      full.hidden = !full.hidden;
+      $('anaFullToggleBtn').textContent = full.hidden ? '展开完整三步解析 ▾' : '收起完整三步解析 ▴';
+    });
     $('anaLocalGradeBtn').addEventListener('click', () => {
       if (!currentCard) return;
       const raw = $('anaUserInput').value.trim();
@@ -2010,6 +2120,11 @@
     // 论述交互
     $('essayRevealBtn').addEventListener('click', () => {
       $('essayAnswerBox').hidden = !$('essayAnswerBox').hidden;
+    });
+    $('essayFullToggleBtn').addEventListener('click', () => {
+      const full = $('essayFullWrap');
+      full.hidden = !full.hidden;
+      $('essayFullToggleBtn').textContent = full.hidden ? '展开完整参考范文 ▾' : '收起完整参考范文 ▴';
     });
     $('essayClozeBtn').addEventListener('click', () => {
       prefs.essayCloze = !prefs.essayCloze;

@@ -1,28 +1,35 @@
 {
-  "version": 4,
-  "scope": "三区联考 · 整本书（导论 + 第 1–17 章）",
-  "generatedAt": "2026-12-28T09:06:49.899Z",
+  "version": 5,
+  "scope": "三区联考 · 60分闭卷（冲刺精简 / 全书拓展双模式）",
+  "generatedAt": "2026-12-31T05:58:00.761Z",
   "allFullBook": {
-    "total": 492,
-    "single": 212,
-    "multi": 140,
-    "short": 43,
-    "analysis": 43,
-    "essay": 42,
-    "material": 12
+    "total": 513,
+    "single": 222,
+    "multi": 150,
+    "short": 37,
+    "analysis": 46,
+    "essay": 45,
+    "material": 13
   },
-  "ch15to17": {
-    "total": 79,
-    "single": 34,
-    "multi": 19,
-    "short": 7,
-    "analysis": 9,
-    "essay": 6,
-    "material": 4
+  "sprintPool": {
+    "total": 210,
+    "single": 55,
+    "multi": 58,
+    "short": 30,
+    "analysis": 28,
+    "essay": 30,
+    "material": 9
   },
-  "skippedDuplicates": 2,
-  "realPapersCount": 3,
+  "byTier": {
+    "P0": 125,
+    "P1": 85,
+    "P2": 303
+  },
+  "hitHistoryCount": 8,
+  "skippedDuplicates": 12,
+  "realPapersCount": 4,
   "chapters": [
+    "第七章 教育科技人才战略",
     "导论 习思想总论",
     "第一章 新时代中国特色社会主义",
     "第六章 推动高质量发展",
@@ -30,7 +37,6 @@
     "第二章 中国式现代化",
     "第三章 坚持党的全面领导",
     "第五章 全面深化改革开放",
-    "第七章 教育科技人才战略",
     "第八章 发展全过程人民民主",
     "第九章 全面依法治国",
     "第十章 建设社会主义文化强国",

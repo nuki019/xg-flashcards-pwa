@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="习概冲刺" />
-  <title>哈工大 26秋习概冲刺台 · 60分闭卷</title>
+  <title>哈工大习概刷题台 · 60分闭卷</title>
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" type="image/svg+xml" href="./assets/icon.svg" />
   <link rel="apple-touch-icon" sizes="192x192" href="./assets/icon-192.png" />
@@ -20,8 +20,8 @@
       <div class="brand-wrap" id="brandHomeBtn" role="button" tabindex="0">
         <span class="brand-dot">习</span>
         <div class="brand-text">
-          <div class="brand-title">习概 26秋</div>
-          <div class="brand-sub" id="countdownBadge">距 12.31 计算中</div>
+          <div class="brand-title">习概刷题台</div>
+          <div class="brand-sub" id="countdownBadge">三区联考 · 60分闭卷</div>
         </div>
       </div>
 
@@ -46,18 +46,22 @@
         <div class="hero-top">
           <div class="hero-score-row">
             <span class="hero-score-num" id="estScoreVal">0.0%</span>
-            <span class="hero-score-unit">全书复习进度</span>
+            <span class="hero-score-unit" id="heroScopeLabel">冲刺复习进度</span>
           </div>
           <div class="hero-pills">
+            <div class="scope-switch" id="scopeSwitch" role="group" aria-label="题库范围切换">
+              <button type="button" class="scope-btn active" data-scope="sprint">冲刺</button>
+              <button type="button" class="scope-btn" data-scope="full">全书</button>
+            </div>
             <span class="stat-pill">今 <strong id="todayCountVal">0</strong></span>
             <button type="button" class="stat-pill warn clickable-pill" id="quickWrongStartBtn" title="直接只刷错题">错 <strong id="wrongCountVal">0</strong></button>
           </div>
         </div>
-        <div class="score-bar-track" aria-label="全书复习进度">
+        <div class="score-bar-track" aria-label="复习进度">
           <div class="score-bar-fill" id="estScoreBar"></div>
         </div>
         <div class="hero-subrow">
-          <span id="masteryText">刷题 0/391 · 翻卡 0/90</span>
+          <span id="masteryText">刷题 0/0 · 翻卡 0/0</span>
           <button type="button" class="btn hero-start-btn" id="smartStartBtn">▶ 智能开刷</button>
         </div>
       </section>
@@ -74,9 +78,10 @@
         <div class="deck-grid" id="deckGrid"></div>
       </section>
 
-      <!-- 单行按章筛选与错题开关 -->
+      <!-- 单行按章筛选、校史专题与错题开关 -->
       <section class="home-filter-bar">
         <select id="chapterFilter" aria-label="按章筛选"></select>
+        <button type="button" class="hit-chip-btn" id="homeHitTopicBtn" title="进入哈工大校史专题训练">🏛️ 校史</button>
         <label class="ctrl-toggle compact">
           <input type="checkbox" id="wrongOnlyToggle" />
           <span>仅错题</span>
@@ -166,6 +171,7 @@
         <div class="q-tags-row">
           <span class="badge type-badge" id="qTypeBadge">单选</span>
           <span class="badge ch-badge" id="qChapterBadge">导论</span>
+          <span class="badge repeat-badge" id="qRepeatBadge" hidden></span>
           <span class="badge prio-badge" id="qPrioBadge" hidden>真题</span>
           <span class="badge trap-badge" id="qTrapBadge" hidden>关系割裂</span>
           <span class="badge state-badge" id="qStateBadge" hidden></span>
@@ -237,7 +243,11 @@
             </div>
           </div>
 
-          <div id="anaStepsBox" class="ana-steps" hidden></div>
+          <div id="anaStepsBox" class="ana-steps-wrap" hidden>
+            <div id="anaSkeletonBox" class="skeleton-box"></div>
+            <button type="button" class="full-ans-toggle" id="anaFullToggleBtn">展开完整三步解析 ▾</button>
+            <div id="anaFullSteps" class="ana-steps" hidden></div>
+          </div>
         </div>
 
         <!-- ========== 形态 D：5 分论述题 ========== -->
@@ -252,16 +262,16 @@
 
           <div id="essayAnswerBox" class="essay-answer" hidden>
             <div class="mnemonic-pill" id="essayMnemonic" hidden></div>
-            <div class="ans-head-row">
-              <strong>参考结构（5分）</strong>
-              <button type="button" class="chip-btn sm" id="essayClozeBtn">🕳️ 挖空</button>
-            </div>
-            <div class="ans-sec s1"><h4>一、总起定位</h4><div id="essayAnsCore"></div></div>
-            <div class="ans-sec s2"><h4>二、分条要点</h4><div id="essayAnsPoints"></div></div>
-            <div class="ans-sec s3"><h4>三、延伸避坑</h4><div id="essayAnsApply"></div></div>
-            <div class="rubric-box">
-              <div class="rubric-title">采分点</div>
-              <ul id="essayRubricList"></ul>
+            <div id="essaySkeletonBox" class="skeleton-box"></div>
+            <button type="button" class="full-ans-toggle" id="essayFullToggleBtn">展开完整参考范文 ▾</button>
+            <div id="essayFullWrap" hidden>
+              <div class="ans-head-row">
+                <strong>参考结构（5分）</strong>
+                <button type="button" class="chip-btn sm" id="essayClozeBtn">🕳️ 挖空</button>
+              </div>
+              <div class="ans-sec s1"><h4>一、总起定位</h4><div id="essayAnsCore"></div></div>
+              <div class="ans-sec s2"><h4>二、分条要点</h4><div id="essayAnsPoints"></div></div>
+              <div class="ans-sec s3"><h4>三、延伸避坑</h4><div id="essayAnsApply"></div></div>
             </div>
           </div>
         </div>
@@ -345,7 +355,7 @@
         <input type="search" id="searchInput" placeholder="输入关键词：新质生产力、2030、两个确立..." />
         <select id="searchDeckSelect">
           <option value="all">全部（含翻卡）</option>
-          <option value="flashcard">🃏 翻卡(202)</option>
+          <option value="flashcard" id="searchFcOpt">🃏 翻卡</option>
           <option value="single">单选</option>
           <option value="multi">多选</option>
           <option value="short">简答</option>
@@ -402,7 +412,7 @@
           <span>单选答对后自动切下一题</span>
           <input type="checkbox" id="autoNextToggle" />
         </label>
-        <div class="settings-info">三区联考全书范围：导论 + 第 1–17 章（492 题 + 202 张翻卡）</div>
+        <div class="settings-info" id="settingsScopeInfo">三区联考 60 分闭卷：冲刺精简（210 题 + 108 翻卡） / 全书完整（513 题 + 210 翻卡）</div>
       </div>
       <div class="divider-line"></div>
       <div class="ctrl-footer">
